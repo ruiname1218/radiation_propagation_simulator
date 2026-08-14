@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Configurable five-axis phenomenological radiation-event simulator.
+
+The output observations have shape (event, time, qubit), with 1 denoting an error.
+This is deliberately a phenomenological model of the measured qubit response, not a
+microscopic phonon transport calculation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.special import expit
+
+from analyze_fast import COORDS
+
+
+def draw(rng: np.random.Generator, value):
+    if isinstance(value, list):
+        if len(value) == 2 and all(isinstance(x, (int, float)) for x in value):
+            return float(rng.uniform(value[0], value[1]))
+        return rng.choice(value).item()
+    return value
+
+
+def deep_merge(base: dict, override: dict) -> dict:
+    merged = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = deep_merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def load_config(config_path: Path, profile_path: Path | None = None) -> dict:
+    config = json.loads(config_path.read_text())
+    embedded = config.get("device_profile")
+    selected = profile_path
+    if selected is None and embedded:
+        selected = config_path.parent / embedded
+    if selected is not None:
+        config = deep_merge(config, json.loads(selected.read_text()))
+        config["resolved_device_profile"] = str(selected)
+    return config
+
+
+def spatial_covariance(coords: np.ndarray, log_sd: float, correlation_length: float) -> np.ndarray:
+    distance = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=2)
+    covariance = log_sd**2 * np.exp(-0.5 * np.square(distance / correlation_length))
+    covariance.flat[:: len(coords) + 1] += 1e-8
+    return covariance
+
+
+def spatial_log_field(
+    rng: np.random.Generator, coords: np.ndarray, log_sd: float, correlation_length: float
+) -> np.ndarray:
+    if log_sd <= 0:
+        return np.zeros(len(coords))
+    field = rng.multivariate_normal(
+        np.zeros(len(coords)), spatial_covariance(coords, log_sd, correlation_length)
+    )
+    return field - field.mean()
+
+
+def time_correlated_residual(
+    rng: np.random.Generator, coords: np.ndarray, time_ms: np.ndarray, config: dict
+) -> np.ndarray:
+    if not config.get("enabled", False):
+        return np.zeros((len(time_ms), len(coords)), dtype=np.float32)
+    log_sd = draw(rng, config["initial_log_sd"])
+    correlation_length = draw(rng, config["correlation_length_mm"])
+    decay = draw(rng, config["decay_time_ms"])
+    late_fraction = draw(rng, config["late_fraction"])
+    initial = spatial_log_field(rng, coords, log_sd, correlation_length)
+    late = spatial_log_field(rng, coords, log_sd * late_fraction, correlation_length)
+    positive = np.maximum(time_ms, 0)[:, None]
+    initial_weight = np.exp(-positive / decay)
+    residual = initial_weight * initial[None, :] + (1 - initial_weight) * late[None, :]
+    residual[time_ms < 0] = 0
+    return residual.astype(np.float32)
+
+
+def sample_temporal_population(
+    rng: np.random.Generator, config: dict, baseline_fraction: float
+) -> tuple[float, float] | None:
+    """Sample peak fraction and decay conditional on an event's baseline.
+
+    The calibrated variables are (logit baseline, logit peak, log decay).
+    Conditioning lets a generic run hierarchy preserve their measured
+    correlations without storing any individual event.
+    """
+    if not config.get("enabled", False):
+        return None
+    mean = np.asarray(config["joint_transformed_mean"], dtype=float)
+    covariance = np.asarray(config["joint_transformed_covariance"], dtype=float)
+    baseline_logit = np.log(baseline_fraction / (1 - baseline_fraction))
+    cross = covariance[1:, 0]
+    conditional_mean = mean[1:] + cross / covariance[0, 0] * (baseline_logit - mean[0])
+    conditional_covariance = covariance[1:, 1:] - np.outer(cross, cross) / covariance[0, 0]
+    conditional_covariance.flat[::3] += 1e-8
+    peak_logit, log_decay = rng.multivariate_normal(conditional_mean, conditional_covariance)
+    peak = float(expit(peak_logit))
+    decay = float(np.exp(log_decay))
+    peak_bounds = config.get("peak_fraction_bounds", [0.02, 0.98])
+    decay_bounds = config.get("decay_time_bounds_ms", [2.0, 150.0])
+    peak = float(np.clip(peak, peak_bounds[0], peak_bounds[1]))
+    decay = float(np.clip(decay, decay_bounds[0], decay_bounds[1]))
+    return max(peak, baseline_fraction + 0.01), decay
+
+
+def sample_epicenter(rng: np.random.Generator, config: dict) -> tuple[float, float, str]:
+    bounds = np.asarray([[COORDS[:, 0].min(), COORDS[:, 0].max()],
+                         [COORDS[:, 1].min(), COORDS[:, 1].max()]])
+    names = list(config["region_probabilities"])
+    probabilities = np.asarray(list(config["region_probabilities"].values()), dtype=float)
+    probabilities /= probabilities.sum()
+    region = str(rng.choice(names, p=probabilities))
+    if region == "inside":
+        point = rng.uniform(bounds[:, 0], bounds[:, 1])
+    else:
+        side = int(rng.integers(4))
+        margin = draw(rng, config["outside_margin_mm"])
+        point = rng.uniform(bounds[:, 0], bounds[:, 1])
+        axis, high = divmod(side, 2)
+        point[axis] = bounds[axis, high]
+        if region == "outside":
+            point[axis] += margin if high else -margin
+    return float(point[0]), float(point[1]), region
+
+
+def elliptical_distance(
+    coords: np.ndarray, center: np.ndarray, axis_ratio: float, angle_degrees: float
+) -> np.ndarray:
+    delta = coords - center
+    angle = np.radians(angle_degrees)
+    cosine, sine = np.cos(angle), np.sin(angle)
+    major = cosine * delta[:, 0] + sine * delta[:, 1]
+    minor = -sine * delta[:, 0] + cosine * delta[:, 1]
+    # Area-preserving transform: ratio=1 is circular.
+    return np.sqrt((major / np.sqrt(axis_ratio)) ** 2 + (minor * np.sqrt(axis_ratio)) ** 2)
+
+
+def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
+    row, column, region = sample_epicenter(rng, config["epicenter"])
+    geometry = draw(rng, config["shape"]["geometry_choices"])
+    propagation_law = draw(rng, config["propagation"]["law_choices"])
+    propagation = config["propagation"]
+    if propagation_law == "ballistic":
+        ballistic_speed = draw(
+            rng,
+            propagation.get(
+                "ballistic_speed_m_per_s", propagation["apparent_speed_m_per_s"]
+            ),
+        )
+        diffusion_coefficient = np.nan
+    else:
+        ballistic_speed = np.nan
+        diffusion_coefficient = draw(
+            rng,
+            propagation.get(
+                "diffusion_coefficient_mm2_per_ms", propagation["apparent_speed_m_per_s"]
+            ),
+        )
+    source_config = config.get("source_model", {})
+    source_choices = source_config.get("source_count_choices", [1])
+    source_probabilities = source_config.get("source_count_probabilities")
+    source_count = int(rng.choice(source_choices, p=source_probabilities))
+    secondary_row = secondary_col = secondary_strength = np.nan
+    if source_count == 2:
+        separation = draw(rng, source_config.get("separation_mm", [0.5, 3.0]))
+        source_angle = rng.uniform(0, 2 * np.pi)
+        secondary_row = row + separation * np.cos(source_angle)
+        secondary_col = column + separation * np.sin(source_angle)
+        secondary_strength = draw(rng, source_config.get("secondary_strength", [0.2, 0.8]))
+    reflection_config = config.get("boundary_reflection", {})
+    reflection_enabled = (
+        rng.random() < reflection_config["enabled_probability"]
+        if "enabled_probability" in reflection_config
+        else bool(reflection_config.get("enabled", False))
+    )
+    initial_lambda = draw(rng, config["range"]["initial_lambda_mm"])
+    maximum_lambda = max(initial_lambda, draw(rng, config["range"]["maximum_lambda_mm"]))
+    parameters = {
+        "epicenter_row": row,
+        "epicenter_col": column,
+        "epicenter_region": region,
+        "geometry": geometry,
+        "initial_beta": draw(rng, config["shape"]["initial_beta"]),
+        "late_beta": draw(rng, config["shape"]["late_beta"]),
+        "beta_transition_ms": draw(rng, config["shape"]["beta_transition_ms"]),
+        "axis_ratio": draw(rng, config["shape"]["axis_ratio"]) if geometry == "elliptical" else 1.0,
+        "angle_degrees": draw(rng, config["shape"]["angle_degrees"]),
+        "source_count": source_count,
+        "secondary_epicenter_row": secondary_row,
+        "secondary_epicenter_col": secondary_col,
+        "secondary_source_strength": secondary_strength,
+        "reflection_enabled": reflection_enabled,
+        "reflection_coefficient": draw(rng, reflection_config.get("coefficient", 0.0)),
+        "reflection_boundary_margin_mm": draw(
+            rng, reflection_config.get("boundary_margin_mm", 0.0)
+        ),
+        "propagation_law": propagation_law,
+        "apparent_speed_m_per_s": ballistic_speed,
+        "diffusion_coefficient_mm2_per_ms": diffusion_coefficient,
+        "front_width_ms": draw(rng, config["propagation"]["front_width_ms"]),
+        "arrival_jitter_sd_us": draw(
+            rng, config["propagation"].get("arrival_jitter_sd_us", 0.0)
+        ),
+        "arrival_jitter_correlation_length_mm": draw(
+            rng,
+            config["propagation"].get("arrival_jitter_correlation_length_mm", 1.0),
+        ),
+        "initial_lambda_mm": initial_lambda,
+        "maximum_lambda_mm": maximum_lambda,
+        "maximum_distance_mm": draw(rng, config["range"]["maximum_distance_mm"]),
+        "spread_time_ms": draw(rng, config["range"]["spread_time_ms"]),
+        "cutoff_width_mm": draw(rng, config["range"]["cutoff_width_mm"]),
+        "maximum_amplitude": draw(rng, config["strength"]["maximum_amplitude"]),
+        "prompt_fraction": draw(rng, config["strength"].get("prompt_fraction", 0.0)),
+        "rise_time_ms": draw(rng, config["strength"]["rise_time_ms"]),
+        "peak_time_ms": draw(rng, config["strength"]["peak_time_ms"]),
+        "decay_time_ms": draw(rng, config["strength"]["decay_time_ms"]),
+        "baseline_total_errors": draw(rng, config["noise"]["baseline_total_errors"]),
+        "baseline_drift_fraction": draw(rng, config["noise"]["baseline_drift_fraction"]),
+    }
+    return parameters
+
+
+def event_probability(
+    time_ms: np.ndarray,
+    parameters: dict,
+    baseline: np.ndarray,
+    sensitivity: np.ndarray,
+    residual: np.ndarray | None = None,
+    arrival_jitter_ms: np.ndarray | None = None,
+    coords: np.ndarray = COORDS,
+) -> np.ndarray:
+    positive_time = np.maximum(time_ms, 0)[:, None]
+
+    peak = parameters["peak_time_ms"]
+    slow_rise = 1 - np.exp(-positive_time / parameters["rise_time_ms"])
+    normalization = 1 - np.exp(-peak / parameters["rise_time_ms"])
+    normalized_rise = np.minimum(slow_rise / normalization, 1.0)
+    rise = parameters.get("prompt_fraction", 0.0) + (
+        1 - parameters.get("prompt_fraction", 0.0)
+    ) * normalized_rise
+    amplitude = parameters["maximum_amplitude"] * rise
+    amplitude *= np.exp(-np.maximum(positive_time - peak, 0) / parameters["decay_time_ms"])
+    amplitude[time_ms < 0] = 0
+
+    spread_fraction = 1 - np.exp(-positive_time / parameters["spread_time_ms"])
+    scale = parameters["initial_lambda_mm"] + (
+        parameters["maximum_lambda_mm"] - parameters["initial_lambda_mm"]
+    ) * spread_fraction
+    beta_fraction = 1 - np.exp(-positive_time / parameters["beta_transition_ms"])
+    beta = parameters["initial_beta"] + (
+        parameters["late_beta"] - parameters["initial_beta"]
+    ) * beta_fraction
+    centers = [np.asarray([parameters["epicenter_row"], parameters["epicenter_col"]])]
+    weights = [1.0]
+    if parameters.get("source_count", 1) == 2:
+        centers.append(
+            np.asarray(
+                [parameters["secondary_epicenter_row"], parameters["secondary_epicenter_col"]]
+            )
+        )
+        weights.append(parameters["secondary_source_strength"])
+    component_centers = list(centers)
+    component_weights = list(weights)
+    if parameters.get("reflection_enabled", False):
+        margin = parameters.get("reflection_boundary_margin_mm", 0.0)
+        row_low, row_high = coords[:, 0].min() - margin, coords[:, 0].max() + margin
+        col_low, col_high = coords[:, 1].min() - margin, coords[:, 1].max() + margin
+        reflected_centers, reflected_weights = [], []
+        for center, weight in zip(centers, weights):
+            reflected_centers.extend(
+                [
+                    np.asarray([2 * row_low - center[0], center[1]]),
+                    np.asarray([2 * row_high - center[0], center[1]]),
+                    np.asarray([center[0], 2 * col_low - center[1]]),
+                    np.asarray([center[0], 2 * col_high - center[1]]),
+                ]
+            )
+            reflected_weights.extend(
+                [weight * parameters["reflection_coefficient"]] * 4
+            )
+        component_centers.extend(reflected_centers)
+        component_weights.extend(reflected_weights)
+
+    spatial_survival = np.ones((len(time_ms), len(coords)))
+    for center, weight in zip(component_centers, component_weights):
+        distance = elliptical_distance(
+            coords, center, parameters["axis_ratio"], parameters["angle_degrees"]
+        )
+        if parameters["propagation_law"] == "ballistic":
+            speed = parameters["apparent_speed_m_per_s"]
+            arrival_ms = distance / speed
+        else:
+            coefficient = parameters.get("diffusion_coefficient_mm2_per_ms")
+            if coefficient is None or not np.isfinite(coefficient):
+                coefficient = parameters["apparent_speed_m_per_s"]
+            arrival_ms = np.square(distance) / coefficient
+        if arrival_jitter_ms is not None:
+            arrival_ms = np.maximum(arrival_ms + arrival_jitter_ms, 0)
+        front = expit(
+            (time_ms[:, None] - arrival_ms[None, :]) / parameters["front_width_ms"]
+        )
+        radial_profile = np.exp(-np.power(distance[None, :] / scale, beta))
+        cutoff = expit(
+            (parameters["maximum_distance_mm"] - distance) / parameters["cutoff_width_mm"]
+        )[None, :]
+        component = np.clip(weight * front * radial_profile * cutoff, 0, 0.999)
+        spatial_survival *= 1 - component
+    spatial_response = 1 - spatial_survival
+    residual_multiplier = 1.0 if residual is None else np.exp(residual)
+    unscaled_event = amplitude * spatial_response * sensitivity[None, :] * residual_multiplier
+
+    target_peak = parameters.get("target_peak_error_fraction")
+    event_scale = 1.0
+    if target_peak is not None:
+        early = (time_ms >= 0) & (time_ms < 5.0)
+        if early.any():
+            reference_index = np.flatnonzero(early)[
+                np.argmax(unscaled_event[early].mean(axis=1))
+            ]
+            reference = unscaled_event[reference_index]
+
+            def mean_probability(scale_factor: float) -> float:
+                disturbance = np.clip(reference * scale_factor, 0, 0.999)
+                return float(np.mean(1 - (1 - baseline) * (1 - disturbance)))
+
+            low, high = 0.0, 1.0
+            while mean_probability(high) < target_peak and high < 1024:
+                high *= 2
+            for _ in range(24):
+                middle = (low + high) / 2
+                if mean_probability(middle) < target_peak:
+                    low = middle
+                else:
+                    high = middle
+            event_scale = (low + high) / 2
+    event = np.clip(unscaled_event * event_scale, 0, 0.999)
+
+    drift = parameters["baseline_drift_fraction"] * np.sin(
+        2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
+    )
+    drifting_baseline = np.clip(baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95)
+    return 1 - (1 - drifting_baseline) * (1 - event)
+
+
+def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, pd.DataFrame, np.ndarray]:
+    rng = np.random.default_rng(config["seed"])
+    time_config = config["time"]
+    time_ms = np.arange(time_config["start_ms"], time_config["end_ms"], time_config["dt_ms"])
+    observations = np.empty((config["n_events"], len(time_ms), len(COORDS)), dtype=np.uint8)
+    save_probability = bool(config["output"].get("save_probabilities", False))
+    probabilities = np.empty(observations.shape, dtype=np.float16) if save_probability else None
+    baselines = np.empty((config["n_events"], len(COORDS)), dtype=np.float32)
+    rows = []
+
+    noise = config["noise"]
+    hierarchy = config.get("hierarchical_sensitivity", {})
+    if hierarchy.get("enabled", False):
+        device_log_field = spatial_log_field(
+            rng,
+            COORDS,
+            float(hierarchy["device_log_sd"]),
+            float(hierarchy["correlation_length_mm"]),
+        )
+        device_sensitivity = np.exp(device_log_field)
+        device_sensitivity /= device_sensitivity.mean()
+    else:
+        device_sensitivity = np.ones(len(COORDS))
+    run_hierarchy = config.get("run_hierarchy", {})
+    run_id = -1
+    events_left_in_run = 0
+    run_baseline_logit = None
+    for event in range(config["n_events"]):
+        parameters = sample_parameters(rng, config)
+        if run_hierarchy.get("enabled", False):
+            if events_left_in_run == 0:
+                run_id += 1
+                choices = run_hierarchy.get("events_per_run_choices", [1])
+                events_left_in_run = int(rng.choice(choices))
+                run_baseline_logit = float(
+                    rng.normal(
+                        run_hierarchy["baseline_logit_mean"],
+                        run_hierarchy["baseline_run_logit_sd"],
+                    )
+                )
+            assert run_baseline_logit is not None
+            event_baseline_logit = run_baseline_logit + rng.normal(
+                0, run_hierarchy["baseline_event_logit_sd"]
+            )
+            baseline_fraction = float(expit(event_baseline_logit))
+            parameters["baseline_total_errors"] = baseline_fraction * len(COORDS)
+            temporal_sample = sample_temporal_population(
+                rng, config.get("temporal_population", {}), baseline_fraction
+            )
+            if temporal_sample is not None:
+                parameters["target_peak_error_fraction"], parameters["decay_time_ms"] = temporal_sample
+            events_left_in_run -= 1
+        else:
+            run_id = event
+        raw_baseline = rng.lognormal(
+            mean=0, sigma=noise["qubit_baseline_log_sd"], size=len(COORDS)
+        )
+        baseline = raw_baseline / raw_baseline.sum() * parameters["baseline_total_errors"]
+        baseline = np.clip(baseline, 0.005, 0.6)
+        event_sensitivity_sd = float(
+            hierarchy.get("event_log_sd", noise["qubit_sensitivity_log_sd"])
+        )
+        event_sensitivity = rng.lognormal(
+            mean=-event_sensitivity_sd**2 / 2,
+            sigma=event_sensitivity_sd,
+            size=len(COORDS),
+        )
+        sensitivity = device_sensitivity * event_sensitivity
+        residual_config = config.get("spatial_residual", {"enabled": False})
+        residual = time_correlated_residual(rng, COORDS, time_ms, residual_config)
+        arrival_jitter_ms = spatial_log_field(
+            rng,
+            COORDS,
+            parameters.get("arrival_jitter_sd_us", 0.0) / 1000,
+            parameters.get("arrival_jitter_correlation_length_mm", 1.0),
+        )
+        probability = event_probability(
+            time_ms,
+            parameters,
+            baseline,
+            sensitivity,
+            residual=residual,
+            arrival_jitter_ms=arrival_jitter_ms,
+        )
+        missing = rng.random(len(COORDS)) < noise["missing_qubit_probability"]
+        if missing.any():
+            probability[:, missing] = baseline[missing]
+        observations[event] = rng.binomial(1, probability).astype(np.uint8)
+        baselines[event] = baseline
+        if probabilities is not None:
+            probabilities[event] = probability.astype(np.float16)
+        rows.append(
+            {
+                "event": event,
+                "run_id": run_id,
+                **parameters,
+                "spatial_residual_enabled": bool(residual_config.get("enabled", False)),
+                "missing_qubits": ";".join(map(str, np.flatnonzero(missing))),
+            }
+        )
+    return observations, probabilities, time_ms, pd.DataFrame(rows), baselines
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="simulator_config.json")
+    parser.add_argument("--profile")
+    parser.add_argument("--output", default="simulation_results")
+    parser.add_argument("--n-events", type=int)
+    parser.add_argument("--seed", type=int)
+    args = parser.parse_args()
+    config = load_config(Path(args.config), Path(args.profile) if args.profile else None)
+    if args.n_events is not None:
+        config["n_events"] = args.n_events
+    if args.seed is not None:
+        config["seed"] = args.seed
+
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=True)
+    observations, probabilities, time_ms, parameters, baselines = simulate(config)
+    arrays = {
+        "observations": observations,
+        "time_ms": time_ms,
+        "coords": COORDS,
+        "baselines": baselines,
+    }
+    if probabilities is not None:
+        arrays["probabilities"] = probabilities
+    np.savez_compressed(output / "simulated_events.npz", **arrays)
+    parameters.to_csv(output / "true_parameters.csv", index=False)
+    (output / "resolved_config.json").write_text(json.dumps(config, indent=2) + "\n")
+    print(f"generated {len(parameters)} events x {len(time_ms)} times x {len(COORDS)} qubits")
+    print(f"saved to {output}")
+
+
+if __name__ == "__main__":
+    main()

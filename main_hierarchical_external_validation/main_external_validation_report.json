@@ -1,0 +1,18 @@
+{
+  "evaluation_type": "external temporal audit; simulator was not recalibrated to MAIN windows",
+  "real_event_count": 315,
+  "simulated_event_count": 1024,
+  "outside_95pct": {
+    "normalized_shape": 9,
+    "raw": 15
+  },
+  "inside_95pct": {
+    "normalized_shape": 306,
+    "raw": 300
+  },
+  "limits": [
+    "MAIN sampling is 100 us, so this audit cannot validate wavefront speed.",
+    "MAIN has 27 channels but only 26 coordinates are published, so spatial maps are excluded.",
+    "Only strong events selected by matched_height >= 4 are included."
+  ]
+}

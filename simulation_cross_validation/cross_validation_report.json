@@ -1,0 +1,37 @@
+{
+  "evaluation_type": "3-fold leave-one-real-event-out hyperparameter selection",
+  "events_per_candidate": 48,
+  "candidate_count": 8,
+  "selected_candidates": [
+    {
+      "heldout_event": 0,
+      "candidate_id": 1,
+      "prompt_label": "moderate",
+      "residual_label": "moderate",
+      "device_label": "high"
+    },
+    {
+      "heldout_event": 1,
+      "candidate_id": 6,
+      "prompt_label": "strong",
+      "residual_label": "strong",
+      "device_label": "low"
+    },
+    {
+      "heldout_event": 2,
+      "candidate_id": 6,
+      "prompt_label": "strong",
+      "residual_label": "strong",
+      "device_label": "low"
+    }
+  ],
+  "heldout_events_outside_95pct": {
+    "spatial_excess": 1,
+    "temporal": 0
+  },
+  "limitations": [
+    "Only three real events are available, so each training fold has two events.",
+    "Candidate ranges were designed after exploratory inspection of this dataset.",
+    "This tests transfer across events on one device, not across devices or technologies."
+  ]
+}

@@ -1,0 +1,28 @@
+      split                     model    feature_group  real_events  inside_95pct  mean_nearest_rmse  median_outlier_percentile  inside_95pct_fraction
+calibration hierarchical_main_profile normalized_shape          206           204           0.125858                  56.614786               0.990291
+calibration hierarchical_main_profile              raw          206           206           0.037741                  50.389105               1.000000
+calibration       legacy_fast_profile normalized_shape          206             4           0.141412                  99.221790               0.019417
+calibration       legacy_fast_profile              raw          206             7           0.035243                  98.443580               0.033981
+       test hierarchical_main_profile normalized_shape           53            51           0.147871                  66.536965               0.962264
+       test hierarchical_main_profile              raw           53            53           0.036925                  33.852140               1.000000
+       test       legacy_fast_profile normalized_shape           53             2           0.173182                  99.610895               0.037736
+       test       legacy_fast_profile              raw           53             2           0.035362                  98.443580               0.037736
+ validation hierarchical_main_profile normalized_shape           56            53           0.130678                  54.280156               0.946429
+ validation hierarchical_main_profile              raw           56            56           0.037525                  53.307393               1.000000
+ validation       legacy_fast_profile normalized_shape           56             0           0.148621                  99.221790               0.000000
+ validation       legacy_fast_profile              raw           56             2           0.034568                  98.443580               0.035714
+
+Scalar comparison:
+      split                     model                    metric  real_median  simulation_median  real_fraction_inside_simulation_90pct  wasserstein_distance
+validation       legacy_fast_profile   baseline_error_fraction     0.233241           0.119760                               0.000000              0.117882
+validation       legacy_fast_profile peak_0_5ms_error_fraction     0.557407           0.509976                               0.714286              0.049543
+validation       legacy_fast_profile   decay_tau_ms_0_40ms_fit    18.281561          25.462867                               0.428571              7.640481
+validation hierarchical_main_profile   baseline_error_fraction     0.233241           0.231346                               0.910714              0.007283
+validation hierarchical_main_profile peak_0_5ms_error_fraction     0.557407           0.565385                               0.910714              0.019267
+validation hierarchical_main_profile   decay_tau_ms_0_40ms_fit    18.281561          15.394053                               0.892857              6.397673
+      test       legacy_fast_profile   baseline_error_fraction     0.222593           0.119760                               0.000000              0.111486
+      test       legacy_fast_profile peak_0_5ms_error_fraction     0.444444           0.509976                               0.716981              0.055568
+      test       legacy_fast_profile   decay_tau_ms_0_40ms_fit    17.593976          25.462867                               0.358491              9.030385
+      test hierarchical_main_profile   baseline_error_fraction     0.222593           0.231346                               0.905660              0.008026
+      test hierarchical_main_profile peak_0_5ms_error_fraction     0.444444           0.565385                               0.905660              0.072360
+      test hierarchical_main_profile   decay_tau_ms_0_40ms_fit    17.593976          15.394053                               0.924528              6.161499

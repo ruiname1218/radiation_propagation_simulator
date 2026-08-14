@@ -1,0 +1,29 @@
+# Raw public datasets and extracted multi-GB files
+*.7z
+extracted/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Large generated arrays
+**/simulated_events.npz
+real_event_bank/*.npz
+analysis_results/main_totals.npz
+
+# Superseded and smoke-test runs
+simulation_results/
+simulation_smoke/
+simulation_fidelity/
+simulation_enhanced/
+simulation_enhanced_v2/
+simulation_enhanced_smoke/
+simulation_wavefront_smoke/
+simulation_main_smoke/
+simulation_main_hierarchical/
+wavefront_simulator_evaluation/
+
+# Local editor and OS files
+.DS_Store
+.vscode/
+.idea/

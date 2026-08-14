@@ -1,0 +1,48 @@
+{
+  "evaluation": "dataset-grouped final test; same 256 simulations per model",
+  "test_real_events": 53,
+  "test_results": [
+    {
+      "split": "test",
+      "model": "hierarchical_main_profile",
+      "feature_group": "normalized_shape",
+      "real_events": 53,
+      "inside_95pct": 51,
+      "mean_nearest_rmse": 0.14787099394978573,
+      "median_outlier_percentile": 66.53696498054475,
+      "inside_95pct_fraction": 0.9622641509433962
+    },
+    {
+      "split": "test",
+      "model": "hierarchical_main_profile",
+      "feature_group": "raw",
+      "real_events": 53,
+      "inside_95pct": 53,
+      "mean_nearest_rmse": 0.03692451683810846,
+      "median_outlier_percentile": 33.85214007782101,
+      "inside_95pct_fraction": 1.0
+    },
+    {
+      "split": "test",
+      "model": "legacy_fast_profile",
+      "feature_group": "normalized_shape",
+      "real_events": 53,
+      "inside_95pct": 2,
+      "mean_nearest_rmse": 0.1731822137962009,
+      "median_outlier_percentile": 99.61089494163424,
+      "inside_95pct_fraction": 0.03773584905660377
+    },
+    {
+      "split": "test",
+      "model": "legacy_fast_profile",
+      "feature_group": "raw",
+      "real_events": 53,
+      "inside_95pct": 2,
+      "mean_nearest_rmse": 0.03536240199376648,
+      "median_outlier_percentile": 98.44357976653697,
+      "inside_95pct_fraction": 0.03773584905660377
+    }
+  ],
+  "test_was_used_for_calibration": false,
+  "warning": "Coverage and nearest RMSE must be interpreted together; broad distributions can improve coverage without reducing RMSE."
+}

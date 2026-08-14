@@ -1,0 +1,48 @@
+ real_event  k  kth_neighbor_distance  simulation_reference_median  outlier_percentile  outside_simulation_95pct  nearest_simulated_event  feature_group  pca_components  pca_variance_explained
+          0  5               0.022655                     0.032472           27.626459                     False                      195       temporal               1                0.943058
+          1  5               0.016040                     0.032472           12.451362                     False                      193       temporal               1                0.943058
+          2  5               0.046990                     0.032472           71.206226                     False                       96       temporal               1                0.943058
+          0  5               3.648458                     2.758117           89.883268                     False                      102    spatial_raw              12                0.846021
+          1  5               2.951173                     2.758117           61.478599                     False                       74    spatial_raw              12                0.846021
+          2  5               2.989510                     2.758117           63.813230                     False                       10    spatial_raw              12                0.846021
+          0  5               3.641241                     2.763597           90.272374                     False                      102 spatial_excess              12                0.844524
+          1  5               2.974271                     2.763597           63.035019                     False                      169 spatial_excess              12                0.844524
+          2  5               3.104286                     2.763597           70.038911                     False                       10 spatial_excess              12                0.844524
+          0  5               5.304008                     2.802011          100.000000                      True                      222       combined              12                0.904714
+          1  5               4.897335                     2.802011           99.610895                      True                      132       combined              12                0.904714
+          2  5               3.275387                     2.802011           76.653696                     False                      217       combined              12                0.904714
+
+Raw-feature RMSE test:
+  real_event  k  nearest_rmse  kth_neighbor_rmse  simulation_kth_rmse_median  simulation_kth_rmse_q95  outlier_percentile  outside_simulation_95pct  feature_group
+          0  5      0.023600           0.032932                    0.020728                 0.029900           96.887160                      True       temporal
+          1  5      0.022585           0.028805                    0.020728                 0.029900           93.385214                     False       temporal
+          2  5      0.024732           0.032400                    0.020728                 0.029900           96.887160                      True       temporal
+          0  5      0.151974           0.169668                    0.152056                 0.192638           77.431907                     False    spatial_raw
+          1  5      0.158025           0.168998                    0.152056                 0.192638           75.097276                     False    spatial_raw
+          2  5      0.138966           0.156676                    0.152056                 0.192638           60.311284                     False    spatial_raw
+          0  5      0.148917           0.163767                    0.151780                 0.197279           68.482490                     False spatial_excess
+          1  5      0.153437           0.170141                    0.151780                 0.197279           74.319066                     False spatial_excess
+          2  5      0.135432           0.154763                    0.151780                 0.197279           52.918288                     False spatial_excess
+          0  5      0.118380           0.127471                    0.116466                 0.149909           72.762646                     False       combined
+          1  5      0.116434           0.130008                    0.116466                 0.149909           76.653696                     False       combined
+          2  5      0.107341           0.118682                    0.116466                 0.149909           56.809339                     False       combined
+
+ {
+  "evaluation_type": "in-sample posterior predictive check",
+  "real_event_count": 3,
+  "simulated_event_count": 256,
+  "real_events_outside_95pct_by_group": {
+    "combined": 2,
+    "spatial_excess": 0,
+    "spatial_raw": 0,
+    "temporal": 0
+  },
+  "real_events_outside_95pct_by_raw_rmse": {
+    "combined": 0,
+    "spatial_excess": 0,
+    "spatial_raw": 0,
+    "temporal": 2
+  },
+  "all_summary_values_inside_simulation_90pct": true,
+  "important_limit": "The simulator ranges were calibrated after inspecting these same three real events; this is not independent validation."
+}

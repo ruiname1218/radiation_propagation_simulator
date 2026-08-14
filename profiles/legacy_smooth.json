@@ -1,0 +1,12 @@
+{
+  "profile_name": "legacy_smooth",
+  "strength": {
+    "prompt_fraction": 0.0
+  },
+  "hierarchical_sensitivity": {
+    "enabled": false
+  },
+  "spatial_residual": {
+    "enabled": false
+  }
+}

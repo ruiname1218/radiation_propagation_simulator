@@ -1,0 +1,43 @@
+{
+  "evaluation": "multi-seed leave-one-FAST-event-out structural model selection",
+  "seeds": 5,
+  "events_per_candidate": 64,
+  "candidate_count": 32,
+  "selection_frequency": {
+    "2source_reflection_elliptical_ballistic_sharp": 4,
+    "2source_direct_circular_ballistic_sharp": 4,
+    "1source_direct_circular_ballistic_sharp": 3,
+    "1source_reflection_circular_ballistic_sharp": 2,
+    "2source_direct_elliptical_ballistic_sharp": 1,
+    "2source_reflection_circular_ballistic_sharp": 1
+  },
+  "heldout_summary": [
+    {
+      "feature_group": "apparent_speed",
+      "evaluations": 15,
+      "mean_nearest_rmse": 0.35314158782981525,
+      "median_nearest_rmse": 0.14358575177313426,
+      "outside_95pct": 0
+    },
+    {
+      "feature_group": "arrival_shape",
+      "evaluations": 15,
+      "mean_nearest_rmse": 101.22055879687824,
+      "median_nearest_rmse": 104.22492795485087,
+      "outside_95pct": 0
+    },
+    {
+      "feature_group": "rise_width",
+      "evaluations": 15,
+      "mean_nearest_rmse": 1.166026347287245,
+      "median_nearest_rmse": 1.0721851412997045,
+      "outside_95pct": 5
+    }
+  ],
+  "limits": [
+    "Only three FAST real events exist.",
+    "Candidate parameter ranges were informed by prior inspection of these events.",
+    "The reported speed is apparent qubit-response expansion speed, not phonon group velocity.",
+    "MAIN spatial validation remains blocked by the 27-channel/26-coordinate mismatch."
+  ]
+}

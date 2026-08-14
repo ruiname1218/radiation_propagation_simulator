@@ -1,0 +1,8 @@
+{
+  "dt_us": 3.0,
+  "qubit_count": 26,
+  "baseline_window": "20 ms to 3 ms before detected onset",
+  "early_spatial_window": "0 to 300 us after detected onset",
+  "probability_model": "p=p0+(1-p0)*A*exp(-(r/lambda)^beta)",
+  "important_limit": "threshold-crossing speed is an apparent hotspot expansion speed, not a direct phonon group velocity"
+}

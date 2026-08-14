@@ -1,0 +1,22 @@
+{
+  "real_event_count": 315,
+  "source": "MAIN_DATASETS.7z",
+  "selection": "matched_height >= 4.0",
+  "window_ms": [
+    -20.0,
+    100.0
+  ],
+  "sampling_interval_ms": 0.1,
+  "measured_channels": 27,
+  "independence": "200 ms detector refractory period; extracted windows are 120 ms",
+  "allowed_uses": [
+    "temporal profile",
+    "strength",
+    "decay"
+  ],
+  "disallowed_uses": [
+    "wavefront speed",
+    "coordinate-based spatial profile"
+  ],
+  "reason": "MAIN has 27 measured channels but only 26 published coordinates"
+}

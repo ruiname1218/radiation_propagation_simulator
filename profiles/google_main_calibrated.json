@@ -1,0 +1,132 @@
+{
+  "profile_name": "google_main_calibrated_on_60_grouped_datasets",
+  "calibration_provenance": {
+    "dataset_count": 60,
+    "event_count": 206,
+    "split_seed": 20260815,
+    "validation_and_test_features_used": false
+  },
+  "time": {
+    "start_ms": -20.0,
+    "end_ms": 100.0,
+    "dt_ms": 0.1
+  },
+  "strength": {
+    "prompt_fraction": [
+      0.8,
+      1.0
+    ],
+    "rise_time_ms": [
+      0.05,
+      0.5
+    ],
+    "peak_time_ms": [
+      0.0,
+      0.8
+    ]
+  },
+  "run_hierarchy": {
+    "enabled": true,
+    "events_per_run_choices": [
+      5,
+      6,
+      6,
+      5,
+      3,
+      3,
+      3,
+      1,
+      5,
+      1,
+      4,
+      4,
+      2,
+      1,
+      4,
+      6,
+      3,
+      4,
+      5,
+      5,
+      4,
+      2,
+      1,
+      3,
+      4,
+      8,
+      2,
+      4,
+      4,
+      2,
+      1,
+      1,
+      1,
+      3,
+      6,
+      3,
+      4,
+      4,
+      3,
+      3,
+      4,
+      3,
+      1,
+      6,
+      6,
+      5,
+      2,
+      5,
+      6,
+      4,
+      1,
+      4,
+      3,
+      4,
+      5,
+      2,
+      4,
+      2
+    ],
+    "baseline_logit_mean": -1.2158144297608529,
+    "baseline_run_logit_sd": 0.22755344802374625,
+    "baseline_event_logit_sd": 0.14604696521595578
+  },
+  "temporal_population": {
+    "enabled": true,
+    "variables": [
+      "baseline_logit",
+      "peak_logit",
+      "log_decay_time_ms"
+    ],
+    "joint_transformed_mean": [
+      -1.2276255357480323,
+      0.21564208104897975,
+      2.7839228305076316
+    ],
+    "joint_transformed_covariance": [
+      [
+        0.07323122280770507,
+        0.06763189618648878,
+        -0.03361577505889679
+      ],
+      [
+        0.06763189618648878,
+        0.5928652006179588,
+        0.09348270151473918
+      ],
+      [
+        -0.03361577505889679,
+        0.09348270151473918,
+        0.14658659885904718
+      ]
+    ],
+    "peak_fraction_bounds": [
+      0.15,
+      0.98
+    ],
+    "decay_time_bounds_ms": [
+      2.0,
+      100.0
+    ]
+  }
+}

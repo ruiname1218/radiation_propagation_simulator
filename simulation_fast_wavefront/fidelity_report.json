@@ -1,0 +1,19 @@
+{
+  "evaluation_type": "in-sample posterior predictive check",
+  "real_event_count": 3,
+  "simulated_event_count": 256,
+  "real_events_outside_95pct_by_group": {
+    "combined": 2,
+    "spatial_excess": 0,
+    "spatial_raw": 0,
+    "temporal": 0
+  },
+  "real_events_outside_95pct_by_raw_rmse": {
+    "combined": 0,
+    "spatial_excess": 0,
+    "spatial_raw": 0,
+    "temporal": 2
+  },
+  "all_summary_values_inside_simulation_90pct": true,
+  "important_limit": "The simulator ranges were calibrated after inspecting these same three real events; this is not independent validation."
+}

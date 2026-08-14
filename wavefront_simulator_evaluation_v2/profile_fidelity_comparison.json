@@ -1,0 +1,10 @@
+{
+  "comparison": "same real features, 256 simulations per version, same seed",
+  "mean_nearest_rmse_improvement_pct": {
+    "combined": 2.5442517134656826,
+    "spatial_excess": 4.111539343135422,
+    "spatial_raw": 2.156761231784347,
+    "temporal": 9.928367796319668
+  },
+  "note": "RMSE is an observational similarity metric, not microscopic-physics accuracy."
+}

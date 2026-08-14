@@ -1,0 +1,46 @@
+{
+  "profile_name": "google_fast_wavefront_loeo_v1",
+  "strength": {
+    "prompt_fraction": [0.75, 0.98],
+    "rise_time_ms": [0.02, 0.12]
+  },
+  "propagation": {
+    "law_choices": ["ballistic"],
+    "ballistic_speed_m_per_s": [10.0, 35.0],
+    "diffusion_coefficient_mm2_per_ms": [5.0, 20.0],
+    "front_width_ms": [0.003, 0.06],
+    "arrival_jitter_sd_us": [15.0, 120.0],
+    "arrival_jitter_correlation_length_mm": [0.3, 1.5]
+  },
+  "source_model": {
+    "source_count_choices": [1, 2],
+    "source_count_probabilities": [0.35, 0.65],
+    "separation_mm": [0.5, 3.0],
+    "secondary_strength": [0.2, 0.8]
+  },
+  "boundary_reflection": {
+    "enabled_probability": 0.45,
+    "coefficient": [0.05, 0.4],
+    "boundary_margin_mm": [0.0, 1.0]
+  },
+  "noise": {
+    "baseline_total_errors": [2.8, 3.4],
+    "qubit_baseline_log_sd": 0.18,
+    "qubit_sensitivity_log_sd": 0.12,
+    "baseline_drift_fraction": [0.0, 0.08],
+    "missing_qubit_probability": 0.0
+  },
+  "hierarchical_sensitivity": {
+    "enabled": true,
+    "device_log_sd": 0.22,
+    "correlation_length_mm": 1.2,
+    "event_log_sd": 0.10
+  },
+  "spatial_residual": {
+    "enabled": true,
+    "initial_log_sd": [0.25, 0.75],
+    "correlation_length_mm": [0.4, 1.8],
+    "decay_time_ms": [0.3, 1.8],
+    "late_fraction": [0.15, 0.45]
+  }
+}

@@ -1,0 +1,4 @@
+feature_group,evaluations,mean_nearest_rmse,median_nearest_rmse,outside_95pct
+apparent_speed,15,0.35314158782981525,0.14358575177313426,0
+arrival_shape,15,101.22055879687824,104.22492795485087,0
+rise_width,15,1.166026347287245,1.0721851412997045,5
