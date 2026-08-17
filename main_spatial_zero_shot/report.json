@@ -1,0 +1,44 @@
+{
+  "evaluation": "zero-shot transfer of frozen FAST spatial profile to MAIN",
+  "fast_profile": "profiles/google_fast_wavefront.json",
+  "fast_profile_sha256": "08a71e482a26d0e062db5dc85c1ca8c7a1fa8f54c46a2f6ccc63e65548c6b897",
+  "spatial_model_was_fitted_to_main": false,
+  "allowed_observation_changes": [
+    "sampling interval changed to 100 us",
+    "events aligned to a common 1 ms-smoothed peak",
+    "per-event pre-event baseline removed",
+    "positive spatial excess normalized to unit total",
+    "undocumented MAIN channel 27 excluded"
+  ],
+  "simulated_events": 1024,
+  "main_events": 315,
+  "main_test_results": [
+    {
+      "split": "test",
+      "feature_group": "map_shape",
+      "real_events": 53,
+      "inside_95pct": 26,
+      "mean_nearest_rmse": 0.025478444848680018,
+      "median_outlier_percentile": 95.41463414634147,
+      "inside_95pct_fraction": 0.49056603773584906,
+      "binomial_p_value_vs_95pct_coverage": 2.0091214046438337e-21
+    },
+    {
+      "split": "test",
+      "feature_group": "pairwise_structure",
+      "real_events": 53,
+      "inside_95pct": 35,
+      "mean_nearest_rmse": 0.0005667070712552651,
+      "median_outlier_percentile": 88.48780487804878,
+      "inside_95pct_fraction": 0.660377358490566,
+      "binomial_p_value_vs_95pct_coverage": 4.5295042398267466e-11
+    }
+  ],
+  "limits": [
+    "This validates coarse post-peak spatial shape, not sub-100-us wavefront speed.",
+    "The first 26 MAIN bit columns are assumed to follow the published 26-coordinate order; the undocumented 27th bit is excluded.",
+    "Positive-excess normalization removes amplitude and baseline information to isolate spatial shape.",
+    "The FAST profile was designed after inspecting only three FAST events, so failure can reflect an uncertain FAST prior as well as a wrong kernel.",
+    "The MAIN spatial test split is inspected for the first time by this analysis and must not be reused as a blind test after tuning."
+  ]
+}

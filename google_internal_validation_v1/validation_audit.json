@@ -1,0 +1,72 @@
+{
+  "audit_version": "google_internal_validation_v1",
+  "model_was_recalibrated_during_this_audit": false,
+  "fast": {
+    "public_recording_files": 3,
+    "strong_independent_candidates": 3,
+    "additional_candidates_beyond_the_three_known_events": 0,
+    "sampling_interval_us": 3.0,
+    "detector": "300 us smoothed total; median + 8 MAD-sigma; prominence >= 2.5; 200 ms refractory",
+    "conclusion": "No additional strong FAST event is available in the supplied public archive."
+  },
+  "main": {
+    "recording_level_split": [
+      {
+        "split": "calibration",
+        "recordings": 60,
+        "recordings_with_events": 58,
+        "strong_events": 206
+      },
+      {
+        "split": "validation",
+        "recordings": 15,
+        "recordings_with_events": 15,
+        "strong_events": 56
+      },
+      {
+        "split": "test",
+        "recordings": 16,
+        "recordings_with_events": 14,
+        "strong_events": 53
+      }
+    ],
+    "recording_overlap": {
+      "calibration_validation": [],
+      "calibration_test": [],
+      "validation_test": []
+    },
+    "test_metrics": [
+      {
+        "split": "test",
+        "model": "hierarchical_main_profile",
+        "feature_group": "normalized_shape",
+        "real_events": 53,
+        "inside_95pct": 51,
+        "mean_nearest_rmse": 0.1478709939497857,
+        "median_outlier_percentile": 66.53696498054475,
+        "inside_95pct_fraction": 0.9622641509433962
+      },
+      {
+        "split": "test",
+        "model": "hierarchical_main_profile",
+        "feature_group": "raw",
+        "real_events": 53,
+        "inside_95pct": 53,
+        "mean_nearest_rmse": 0.0369245168381084,
+        "median_outlier_percentile": 33.85214007782101,
+        "inside_95pct_fraction": 1.0
+      }
+    ],
+    "conclusion": "The 91 MAIN recordings are disjoint across calibration, validation, and test."
+  },
+  "frozen_profiles": {
+    "profiles/google_fast_wavefront.json": "08a71e482a26d0e062db5dc85c1ca8c7a1fa8f54c46a2f6ccc63e65548c6b897",
+    "profiles/google_main_calibrated.json": "960e24c1d9a2f9ffeb342efc69b8a01bc828764868ace24f3361b48e73a2a7d9"
+  },
+  "limits": [
+    "The MAIN test has now been inspected and cannot be treated as unseen in future tuning rounds.",
+    "MAIN validates temporal behavior but not fine wavefront speed at its 100 us interval.",
+    "MAIN has 27 measured channels while only 26 coordinates are published, so coordinate-based MAIN spatial validation is excluded.",
+    "Additional FAST data must be obtained externally before independent high-resolution spatial validation can be expanded."
+  ]
+}

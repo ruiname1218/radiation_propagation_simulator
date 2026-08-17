@@ -67,6 +67,44 @@ def spatial_log_field(
     return field - field.mean()
 
 
+def quadratic_coordinate_field(coords: np.ndarray, coefficients: list[float]) -> np.ndarray:
+    """Evaluate a smooth, layout-aware log-sensitivity field.
+
+    The five coefficients multiply x, y, x^2-1, y^2-1, and x*y after each
+    coordinate axis is standardized.  This deliberately cannot memorize one
+    free correction per qubit; it represents only a smooth device-scale trend.
+    """
+    coefficients_array = np.asarray(coefficients, dtype=float)
+    if coefficients_array.shape != (5,):
+        raise ValueError("quadratic device response requires exactly 5 coefficients")
+    centered = coords - coords.mean(axis=0)
+    scale = coords.std(axis=0)
+    scale[scale < 1e-8] = 1.0
+    x, y = (centered / scale).T
+    basis = np.column_stack((x, y, x * x - 1.0, y * y - 1.0, x * y))
+    field = basis @ coefficients_array
+    return field - field.mean()
+
+
+def sample_low_rank_spatial_field(
+    rng: np.random.Generator, config: dict, n_qubits: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Sample a compact device-specific event field from learned covariance modes."""
+    if not config.get("enabled", False):
+        return np.zeros(n_qubits), np.empty(0)
+    modes = np.asarray(config["modes"], dtype=float)
+    coefficient_sd = np.asarray(config["coefficient_sd"], dtype=float)
+    if modes.ndim != 2 or modes.shape[1] != n_qubits:
+        raise ValueError("low-rank spatial modes must have shape (rank, n_qubits)")
+    if coefficient_sd.shape != (modes.shape[0],):
+        raise ValueError("one low-rank coefficient SD is required per mode")
+    coefficients = rng.normal(0.0, coefficient_sd)
+    field = coefficients @ modes
+    field -= field.mean()
+    maximum = float(config.get("maximum_abs_log_sensitivity", 0.75))
+    return np.clip(field, -maximum, maximum), coefficients
+
+
 def time_correlated_residual(
     rng: np.random.Generator, coords: np.ndarray, time_ms: np.ndarray, config: dict
 ) -> np.ndarray:
@@ -185,6 +223,12 @@ def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
     )
     initial_lambda = draw(rng, config["range"]["initial_lambda_mm"])
     maximum_lambda = max(initial_lambda, draw(rng, config["range"]["maximum_lambda_mm"]))
+    halo_config = config.get("halo", {})
+    halo_enabled = (
+        rng.random() < halo_config.get("enabled_probability", 0.0)
+        if "enabled_probability" in halo_config
+        else bool(halo_config.get("enabled", False))
+    )
     parameters = {
         "epicenter_row": row,
         "epicenter_col": column,
@@ -203,6 +247,13 @@ def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
         "reflection_coefficient": draw(rng, reflection_config.get("coefficient", 0.0)),
         "reflection_boundary_margin_mm": draw(
             rng, reflection_config.get("boundary_margin_mm", 0.0)
+        ),
+        "halo_enabled": halo_enabled,
+        "halo_strength": draw(rng, halo_config.get("strength", 0.0)),
+        "halo_lambda_multiplier": draw(rng, halo_config.get("lambda_multiplier", 1.0)),
+        "halo_beta": draw(rng, halo_config.get("beta", 1.0)),
+        "halo_front_width_multiplier": draw(
+            rng, halo_config.get("front_width_multiplier", 1.0)
         ),
         "propagation_law": propagation_law,
         "apparent_speed_m_per_s": ballistic_speed,
@@ -315,8 +366,37 @@ def event_probability(
             (parameters["maximum_distance_mm"] - distance) / parameters["cutoff_width_mm"]
         )[None, :]
         component = np.clip(weight * front * radial_profile * cutoff, 0, 0.999)
+        if parameters.get("halo_enabled", False):
+            halo_front = expit(
+                (time_ms[:, None] - arrival_ms[None, :])
+                / (
+                    parameters["front_width_ms"]
+                    * parameters.get("halo_front_width_multiplier", 1.0)
+                )
+            )
+            halo_scale = scale * parameters.get("halo_lambda_multiplier", 1.0)
+            halo_profile = np.exp(
+                -np.power(distance[None, :] / halo_scale, parameters.get("halo_beta", 1.0))
+            )
+            halo = np.clip(
+                weight
+                * parameters.get("halo_strength", 0.0)
+                * halo_front
+                * halo_profile
+                * cutoff,
+                0,
+                0.999,
+            )
+            component = 1 - (1 - component) * (1 - halo)
         spatial_survival *= 1 - component
     spatial_response = 1 - spatial_survival
+    mixing = parameters.get("global_spatial_mixing_fraction", 0.0)
+    if mixing:
+        # A device observation layer: a fraction of the local disturbance is
+        # seen as chip-wide common-mode response.  The time-dependent spatial
+        # mean is preserved, so this changes shape without changing strength.
+        spatial_mean = spatial_response.mean(axis=1, keepdims=True)
+        spatial_response = (1 - mixing) * spatial_response + mixing * spatial_mean
     residual_multiplier = 1.0 if residual is None else np.exp(residual)
     unscaled_event = amplitude * spatial_response * sensitivity[None, :] * residual_multiplier
 
@@ -376,17 +456,46 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
         device_sensitivity /= device_sensitivity.mean()
     else:
         device_sensitivity = np.ones(len(COORDS))
+    device_response = config.get("device_spatial_response", {})
+    if device_response.get("enabled", False):
+        model = device_response.get("model", "quadratic_log_field")
+        if model != "quadratic_log_field":
+            raise ValueError(f"unsupported device spatial response model: {model}")
+        calibrated_field = quadratic_coordinate_field(
+            COORDS, device_response["coefficients"]
+        )
+        maximum = float(device_response.get("maximum_abs_log_sensitivity", 0.75))
+        calibrated_field = np.clip(calibrated_field, -maximum, maximum)
+        device_sensitivity *= np.exp(calibrated_field)
+        device_sensitivity /= device_sensitivity.mean()
     run_hierarchy = config.get("run_hierarchy", {})
     run_id = -1
     events_left_in_run = 0
     run_baseline_logit = None
     for event in range(config["n_events"]):
         parameters = sample_parameters(rng, config)
+        mixing_config = config.get("observation_spatial_mixing", {})
+        parameters["global_spatial_mixing_fraction"] = (
+            draw(rng, mixing_config.get("global_fraction", 0.0))
+            if mixing_config.get("enabled", False)
+            else 0.0
+        )
         if run_hierarchy.get("enabled", False):
             if events_left_in_run == 0:
                 run_id += 1
-                choices = run_hierarchy.get("events_per_run_choices", [1])
-                events_left_in_run = int(rng.choice(choices))
+                run_distribution = run_hierarchy.get("events_per_run_distribution")
+                if run_distribution == "shifted_poisson":
+                    minimum = int(run_hierarchy.get("minimum_events_per_run", 1))
+                    maximum = int(run_hierarchy.get("maximum_events_per_run", 20))
+                    mean = float(run_hierarchy["mean_events_per_run"])
+                    events_left_in_run = int(
+                        np.clip(minimum + rng.poisson(max(mean - minimum, 0.0)), minimum, maximum)
+                    )
+                elif run_distribution is None:
+                    choices = run_hierarchy.get("events_per_run_choices", [1])
+                    events_left_in_run = int(rng.choice(choices))
+                else:
+                    raise ValueError(f"unsupported events_per_run_distribution: {run_distribution}")
                 run_baseline_logit = float(
                     rng.normal(
                         run_hierarchy["baseline_logit_mean"],
@@ -421,6 +530,11 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
             size=len(COORDS),
         )
         sensitivity = device_sensitivity * event_sensitivity
+        low_rank_field, low_rank_coefficients = sample_low_rank_spatial_field(
+            rng, config.get("low_rank_spatial_variation", {}), len(COORDS)
+        )
+        sensitivity *= np.exp(low_rank_field)
+        sensitivity /= sensitivity.mean()
         residual_config = config.get("spatial_residual", {"enabled": False})
         residual = time_correlated_residual(rng, COORDS, time_ms, residual_config)
         arrival_jitter_ms = spatial_log_field(
@@ -450,6 +564,9 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
                 "run_id": run_id,
                 **parameters,
                 "spatial_residual_enabled": bool(residual_config.get("enabled", False)),
+                "low_rank_spatial_coefficients": ";".join(
+                    f"{value:.8g}" for value in low_rank_coefficients
+                ),
                 "missing_qubits": ";".join(map(str, np.flatnonzero(missing))),
             }
         )
