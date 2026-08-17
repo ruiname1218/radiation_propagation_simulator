@@ -158,6 +158,8 @@
     "group_cv_folds": 5,
     "selected_candidate": "unified_observation",
     "selection_rule": "lowest-complexity candidate within one SE of minimum CV score",
-    "validation_or_test_used_for_selection": false
+    "validation_or_test_used_for_selection": false,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
   }
 }

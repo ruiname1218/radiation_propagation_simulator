@@ -41,10 +41,10 @@
         "model": "hierarchical_main_profile",
         "feature_group": "normalized_shape",
         "real_events": 53,
-        "inside_95pct": 51,
-        "mean_nearest_rmse": 0.1478709939497857,
-        "median_outlier_percentile": 66.53696498054475,
-        "inside_95pct_fraction": 0.9622641509433962
+        "inside_95pct": 53,
+        "mean_nearest_rmse": 0.1491995573818854,
+        "median_outlier_percentile": 61.08949416342413,
+        "inside_95pct_fraction": 1.0
       },
       {
         "split": "test",
@@ -52,8 +52,8 @@
         "feature_group": "raw",
         "real_events": 53,
         "inside_95pct": 53,
-        "mean_nearest_rmse": 0.0369245168381084,
-        "median_outlier_percentile": 33.85214007782101,
+        "mean_nearest_rmse": 0.0380557865462032,
+        "median_outlier_percentile": 21.40077821011673,
         "inside_95pct_fraction": 1.0
       }
     ],
@@ -66,7 +66,7 @@
   "limits": [
     "The MAIN test has now been inspected and cannot be treated as unseen in future tuning rounds.",
     "MAIN validates temporal behavior but not fine wavefront speed at its 100 us interval.",
-    "MAIN has 27 measured channels while only 26 coordinates are published, so coordinate-based MAIN spatial validation is excluded.",
+    "MAIN has 27 measured channels while only 26 coordinates are published; later spatial analyses condition on the explicit but unverified assumption that zero-based channel 26 is the extra channel.",
     "Additional FAST data must be obtained externally before independent high-resolution spatial validation can be expanded."
   ]
 }

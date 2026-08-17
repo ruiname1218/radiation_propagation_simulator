@@ -19,6 +19,123 @@ from scipy.special import expit
 from analyze_fast import COORDS
 
 
+def _bounds(value) -> tuple[float, float]:
+    """Return the numeric lower and upper bounds of a scalar/range setting."""
+    values = np.asarray(value if isinstance(value, list) else [value], dtype=float)
+    if values.size == 0 or not np.isfinite(values).all():
+        raise ValueError(f"configuration value must contain finite numbers: {value!r}")
+    if isinstance(value, list) and len(value) == 2 and values[0] > values[1]:
+        raise ValueError(f"configuration range must be ordered [low, high]: {value!r}")
+    return float(values.min()), float(values.max())
+
+
+def validate_config(config: dict, coords: np.ndarray = COORDS) -> None:
+    """Validate invariants that would otherwise fail deep inside the simulator."""
+    coordinates = np.asarray(coords, dtype=float)
+    if coordinates.ndim != 2 or coordinates.shape[1] != 2 or len(coordinates) == 0:
+        raise ValueError("coords must have shape (n_qubits, 2)")
+    if not np.isfinite(coordinates).all():
+        raise ValueError("coords must contain only finite values")
+
+    n_events = config.get("n_events")
+    if not isinstance(n_events, int) or isinstance(n_events, bool) or n_events <= 0:
+        raise ValueError("n_events must be a positive integer")
+    time = config.get("time", {})
+    start = float(time.get("start_ms", np.nan))
+    end = float(time.get("end_ms", np.nan))
+    step = float(time.get("dt_ms", np.nan))
+    if not np.isfinite([start, end, step]).all() or step <= 0 or end <= start:
+        raise ValueError("time requires finite start_ms < end_ms and dt_ms > 0")
+
+    positive_settings = (
+        ("shape.initial_beta", config["shape"]["initial_beta"]),
+        ("shape.late_beta", config["shape"]["late_beta"]),
+        ("shape.beta_transition_ms", config["shape"]["beta_transition_ms"]),
+        ("shape.axis_ratio", config["shape"]["axis_ratio"]),
+        ("propagation.front_width_ms", config["propagation"]["front_width_ms"]),
+        ("range.initial_lambda_mm", config["range"]["initial_lambda_mm"]),
+        ("range.maximum_lambda_mm", config["range"]["maximum_lambda_mm"]),
+        ("range.maximum_distance_mm", config["range"]["maximum_distance_mm"]),
+        ("range.spread_time_ms", config["range"]["spread_time_ms"]),
+        ("range.cutoff_width_mm", config["range"]["cutoff_width_mm"]),
+        ("strength.rise_time_ms", config["strength"]["rise_time_ms"]),
+        ("strength.decay_time_ms", config["strength"]["decay_time_ms"]),
+    )
+    for name, value in positive_settings:
+        lower, _ = _bounds(value)
+        if lower <= 0:
+            raise ValueError(f"{name} must be strictly positive")
+    peak_time_lower, _ = _bounds(config["strength"]["peak_time_ms"])
+    if peak_time_lower < 0:
+        raise ValueError("strength.peak_time_ms must be non-negative")
+
+    propagation = config["propagation"]
+    laws = propagation["law_choices"]
+    laws = laws if isinstance(laws, list) else [laws]
+    unsupported = set(laws) - {"ballistic", "diffusive"}
+    if unsupported:
+        raise ValueError(f"unsupported propagation laws: {sorted(unsupported)}")
+    if "ballistic" in laws:
+        lower, _ = _bounds(
+            propagation.get("ballistic_speed_m_per_s", propagation.get("apparent_speed_m_per_s"))
+        )
+        if lower <= 0:
+            raise ValueError("ballistic speed must be strictly positive")
+    if "diffusive" in laws:
+        lower, _ = _bounds(
+            propagation.get(
+                "diffusion_coefficient_mm2_per_ms", propagation.get("apparent_speed_m_per_s")
+            )
+        )
+        if lower <= 0:
+            raise ValueError("diffusion coefficient must be strictly positive")
+
+    probability_settings = [
+        ("strength.maximum_amplitude", config["strength"]["maximum_amplitude"]),
+        ("strength.prompt_fraction", config["strength"].get("prompt_fraction", 0.0)),
+        ("noise.missing_qubit_probability", config["noise"]["missing_qubit_probability"]),
+        ("noise.baseline_drift_fraction", config["noise"]["baseline_drift_fraction"]),
+    ]
+    temporal_population = config.get("temporal_population", {})
+    if temporal_population.get("enabled", False):
+        probability_settings.append(
+            ("temporal_population.peak_fraction_bounds", temporal_population["peak_fraction_bounds"])
+        )
+    for name, value in probability_settings:
+        lower, upper = _bounds(value)
+        if lower < 0 or upper > 1:
+            raise ValueError(f"{name} must lie in [0, 1]")
+
+    region_probabilities = np.asarray(
+        list(config["epicenter"]["region_probabilities"].values()), dtype=float
+    )
+    if (
+        len(region_probabilities) == 0
+        or not np.isfinite(region_probabilities).all()
+        or np.any(region_probabilities < 0)
+        or region_probabilities.sum() <= 0
+    ):
+        raise ValueError("epicenter region probabilities must be finite, non-negative, and nonzero")
+
+    source = config.get("source_model", {})
+    source_choices = source.get("source_count_choices", [1])
+    source_choices = source_choices if isinstance(source_choices, list) else [source_choices]
+    if not source_choices or set(source_choices) - {1, 2}:
+        raise ValueError("source_count_choices may contain only 1 or 2")
+    source_probabilities = source.get("source_count_probabilities")
+    if source_probabilities is not None:
+        probabilities = np.asarray(source_probabilities, dtype=float)
+        if (
+            probabilities.shape != (len(source_choices),)
+            or not np.isfinite(probabilities).all()
+            or np.any(probabilities < 0)
+            or not np.isclose(probabilities.sum(), 1.0)
+        ):
+            raise ValueError(
+                "source_count_probabilities must match source_count_choices and sum to 1"
+            )
+
+
 def draw(rng: np.random.Generator, value):
     if isinstance(value, list):
         if len(value) == 2 and all(isinstance(x, (int, float)) for x in value):
@@ -296,7 +413,10 @@ def event_probability(
     peak = parameters["peak_time_ms"]
     slow_rise = 1 - np.exp(-positive_time / parameters["rise_time_ms"])
     normalization = 1 - np.exp(-peak / parameters["rise_time_ms"])
-    normalized_rise = np.minimum(slow_rise / normalization, 1.0)
+    if normalization <= np.finfo(float).eps:
+        normalized_rise = (time_ms[:, None] >= 0).astype(float)
+    else:
+        normalized_rise = np.minimum(slow_rise / normalization, 1.0)
     rise = parameters.get("prompt_fraction", 0.0) + (
         1 - parameters.get("prompt_fraction", 0.0)
     ) * normalized_rise
@@ -400,40 +520,49 @@ def event_probability(
     residual_multiplier = 1.0 if residual is None else np.exp(residual)
     unscaled_event = amplitude * spatial_response * sensitivity[None, :] * residual_multiplier
 
+    drift = parameters["baseline_drift_fraction"] * np.sin(
+        2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
+    )
+    drifting_baseline = np.clip(baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95)
+
     target_peak = parameters.get("target_peak_error_fraction")
     event_scale = 1.0
     if target_peak is not None:
         early = (time_ms >= 0) & (time_ms < 5.0)
         if early.any():
-            reference_index = np.flatnonzero(early)[
-                np.argmax(unscaled_event[early].mean(axis=1))
-            ]
-            reference = unscaled_event[reference_index]
+            early_event = unscaled_event[early]
+            early_baseline = drifting_baseline[early]
 
-            def mean_probability(scale_factor: float) -> float:
-                disturbance = np.clip(reference * scale_factor, 0, 0.999)
-                return float(np.mean(1 - (1 - baseline) * (1 - disturbance)))
+            def peak_probability(scale_factor: float) -> float:
+                disturbance = np.clip(early_event * scale_factor, 0, 0.999)
+                combined = 1 - (1 - early_baseline) * (1 - disturbance)
+                return float(combined.mean(axis=1).max())
+
+            # Background drift can occasionally put the requested raw peak below
+            # the no-event probability. In that case, zero event amplitude is the
+            # closest physically attainable result.
+            target_peak = max(float(target_peak), peak_probability(0.0))
 
             low, high = 0.0, 1.0
-            while mean_probability(high) < target_peak and high < 1024:
+            # Distant/outside sources can have a very small unscaled response.
+            # The former cap of 1024 silently left some requested peaks
+            # unattained even though the monotone probability curve could reach
+            # them at a larger scale.
+            while peak_probability(high) < target_peak and high < 2**40:
                 high *= 2
             for _ in range(24):
                 middle = (low + high) / 2
-                if mean_probability(middle) < target_peak:
+                if peak_probability(middle) < target_peak:
                     low = middle
                 else:
                     high = middle
             event_scale = (low + high) / 2
     event = np.clip(unscaled_event * event_scale, 0, 0.999)
-
-    drift = parameters["baseline_drift_fraction"] * np.sin(
-        2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
-    )
-    drifting_baseline = np.clip(baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95)
     return 1 - (1 - drifting_baseline) * (1 - event)
 
 
 def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, pd.DataFrame, np.ndarray]:
+    validate_config(config)
     rng = np.random.default_rng(config["seed"])
     time_config = config["time"]
     time_ms = np.arange(time_config["start_ms"], time_config["end_ms"], time_config["dt_ms"])
@@ -543,6 +672,22 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
             parameters.get("arrival_jitter_sd_us", 0.0) / 1000,
             parameters.get("arrival_jitter_correlation_length_mm", 1.0),
         )
+        if "target_peak_error_fraction" in parameters:
+            sampled_target = float(parameters["target_peak_error_fraction"])
+            drift = parameters["baseline_drift_fraction"] * np.sin(
+                2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
+            )
+            drifting_baseline = np.clip(
+                baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95
+            )
+            early = (time_ms >= 0) & (time_ms < 5.0)
+            baseline_peak = (
+                float(drifting_baseline[early].mean(axis=1).max())
+                if early.any()
+                else float(baseline.mean())
+            )
+            parameters["sampled_target_peak_error_fraction"] = sampled_target
+            parameters["target_peak_error_fraction"] = max(sampled_target, baseline_peak)
         probability = event_probability(
             time_ms,
             parameters,
@@ -550,6 +695,10 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
             sensitivity,
             residual=residual,
             arrival_jitter_ms=arrival_jitter_ms,
+        )
+        early = (time_ms >= 0) & (time_ms < 5.0)
+        parameters["achieved_peak_error_fraction"] = (
+            float(probability[early].mean(axis=1).max()) if early.any() else np.nan
         )
         missing = rng.random(len(COORDS)) < noise["missing_qubit_probability"]
         if missing.any():
@@ -580,12 +729,23 @@ def main() -> None:
     parser.add_argument("--output", default="simulation_results")
     parser.add_argument("--n-events", type=int)
     parser.add_argument("--seed", type=int)
+    parser.add_argument(
+        "--syndrome-config",
+        help="optional syndrome observation-layer JSON; writes syndrome_events.npz",
+    )
+    parser.add_argument("--syndrome-seed", type=int)
     args = parser.parse_args()
+    if args.syndrome_seed is not None and not args.syndrome_config:
+        parser.error("--syndrome-seed requires --syndrome-config")
     config = load_config(Path(args.config), Path(args.profile) if args.profile else None)
     if args.n_events is not None:
         config["n_events"] = args.n_events
     if args.seed is not None:
         config["seed"] = args.seed
+    if args.syndrome_config:
+        # The syndrome observation layer needs the latent response probabilities,
+        # not only the already sampled RReCS measurement bits.
+        config["output"]["save_probabilities"] = True
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -601,7 +761,29 @@ def main() -> None:
     np.savez_compressed(output / "simulated_events.npz", **arrays)
     parameters.to_csv(output / "true_parameters.csv", index=False)
     (output / "resolved_config.json").write_text(json.dumps(config, indent=2) + "\n")
+    if args.syndrome_config:
+        from generate_syndromes import generate_syndromes, save_syndrome_output
+
+        syndrome_config = json.loads(Path(args.syndrome_config).read_text())
+        syndrome_result, syndrome_metadata = generate_syndromes(
+            probabilities,
+            baselines,
+            COORDS,
+            syndrome_config,
+            seed=args.syndrome_seed,
+        )
+        syndrome_result["time_ms"] = time_ms.astype(np.float32)
+        syndrome_metadata["source_simulation"] = str(output / "simulated_events.npz")
+        syndrome_metadata["round_mapping"] = "one simulator sample per abstract QEC round"
+        syndrome_metadata["simulator_time_step_ms"] = float(np.median(np.diff(time_ms)))
+        save_syndrome_output(output, syndrome_result, syndrome_metadata)
     print(f"generated {len(parameters)} events x {len(time_ms)} times x {len(COORDS)} qubits")
+    if args.syndrome_config:
+        print(
+            "generated syndrome layer: "
+            f"X checks={syndrome_metadata['x_checks']}, "
+            f"Z checks={syndrome_metadata['z_checks']}"
+        )
     print(f"saved to {output}")
 
 

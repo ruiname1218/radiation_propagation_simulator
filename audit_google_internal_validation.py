@@ -224,7 +224,7 @@ def main() -> None:
         "limits": [
             "The MAIN test has now been inspected and cannot be treated as unseen in future tuning rounds.",
             "MAIN validates temporal behavior but not fine wavefront speed at its 100 us interval.",
-            "MAIN has 27 measured channels while only 26 coordinates are published, so coordinate-based MAIN spatial validation is excluded.",
+            "MAIN has 27 measured channels while only 26 coordinates are published; later spatial analyses condition on the explicit but unverified assumption that zero-based channel 26 is the extra channel.",
             "Additional FAST data must be obtained externally before independent high-resolution spatial validation can be expanded.",
         ],
     }

@@ -14,8 +14,12 @@ import pandas as pd
 
 from analyze_fast import COORDS
 from calibrate_low_rank_spatial_v4 import SCORE_METRICS, evaluate
-from calibrate_spatial_observation_v3 import grouped_folds, simulate_features
-from evaluate_fast_spatial_on_main import spatial_features
+from calibrate_spatial_observation_v3 import (
+    grouped_folds,
+    population_mean_temporal_curve,
+    simulate_features,
+)
+from evaluate_fast_spatial_on_main import mapped_main_observations, spatial_features
 from simulate_events import load_config
 
 
@@ -45,8 +49,10 @@ def main() -> None:
     parser.add_argument("--config", default="simulator_config.json")
     parser.add_argument("--profile", default="profiles/google_general_spatial_v3.json")
     parser.add_argument("--output", default="google_device_variability_v5")
+    parser.add_argument("--output-profile", default="profiles/google_general_spatial_v5.json")
     parser.add_argument("--events-per-seed", type=int, default=384)
     parser.add_argument("--seed", type=int, default=20260818)
+    parser.add_argument("--excluded-main-channel", type=int, default=26)
     args = parser.parse_args()
 
     output = Path(args.output)
@@ -57,7 +63,9 @@ def main() -> None:
         all_metadata.split.isin(["calibration", "validation"]).to_numpy()
     )
     metadata = all_metadata.iloc[allowed].reset_index(drop=True)
-    observations = archive["observations"][allowed, :, : len(COORDS)]
+    observations = mapped_main_observations(
+        archive["observations"][allowed], args.excluded_main_channel
+    )
     real = spatial_features(
         observations, archive["time_ms"], fit_radial_descriptors=False
     )
@@ -141,6 +149,27 @@ def main() -> None:
     validation_table = pd.DataFrame(validation_rows)
     validation_table.to_csv(output / "development_validation.csv", index=False)
 
+    temporal_rows = []
+    for name, config in (("v3", base), ("v5", final_config)):
+        simulated_time, simulated_curve = population_mean_temporal_curve(
+            config, validation_seeds, 512
+        )
+        real_selected = np.isin(np.round(archive["time_ms"], 8), np.round(simulated_time, 8))
+        real_curve = observations[validation][:, real_selected].mean(axis=(0, 2))
+        if len(real_curve) != len(simulated_curve):
+            raise ValueError("real and simulated temporal grids do not match")
+        temporal_rows.append(
+            {
+                "model": name,
+                "population_mean_temporal_rmse": float(
+                    np.sqrt(np.mean(np.square(simulated_curve - real_curve)))
+                ),
+            }
+        )
+    pd.DataFrame(temporal_rows).to_csv(
+        output / "development_temporal_sanity.csv", index=False
+    )
+
     profile = json.loads(Path(args.profile).read_text())
     profile["hierarchical_sensitivity"]["device_log_sd"] = selected["device_sd"]
     profile["hierarchical_sensitivity"]["event_log_sd"] = selected["event_sd"]
@@ -154,8 +183,11 @@ def main() -> None:
         "validation_used_for_selection": False,
         "test_split_evaluated": False,
         "new_spatial_templates_or_qubit_parameters": 0,
+        "excluded_main_channel_zero_based": args.excluded_main_channel,
+        "channel_mapping_status": "assumed from public column order; extra channel unidentified",
     }
-    profile_path = Path("profiles/google_general_spatial_v5.json")
+    profile_path = Path(args.output_profile)
+    profile_path.parent.mkdir(parents=True, exist_ok=True)
     profile_path.write_text(json.dumps(profile, indent=2) + "\n")
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), constrained_layout=True)
@@ -187,12 +219,17 @@ def main() -> None:
         "development_validation_percent_improvement": changes,
         "development_validation": validation_table.to_dict(orient="records"),
         "test_split_evaluated": False,
+        "main_channel_mapping_assumption": {
+            "excluded_zero_based_channel": args.excluded_main_channel,
+            "status": "assumed from public column order; extra channel unidentified",
+        },
         "validity_guards": [
             "Candidates are selected using calibration recordings only.",
             "All candidates use identical simulation-bank sizes and seeds.",
             "No event template, epicenter, or new per-qubit parameter is learned.",
             "The change only reduces excess random device-to-device variability for a same-device Google generator.",
             "Validation is not used for selection and is not claimed as a new blind test.",
+            "Spatial claims are conditional on the explicit MAIN channel-mapping assumption.",
         ],
     }
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

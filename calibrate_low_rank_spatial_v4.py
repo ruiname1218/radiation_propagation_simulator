@@ -20,7 +20,7 @@ import pandas as pd
 
 from analyze_fast import COORDS
 from calibrate_spatial_observation_v3 import grouped_folds, metrics, simulate_features
-from evaluate_fast_spatial_on_main import spatial_features
+from evaluate_fast_spatial_on_main import mapped_main_observations, spatial_features
 from evaluate_simulator_fidelity import raw_rmse_test
 from simulate_events import deep_merge, load_config
 
@@ -202,8 +202,10 @@ def main() -> None:
     parser.add_argument("--config", default="simulator_config.json")
     parser.add_argument("--profile", default="profiles/google_general_spatial_v3.json")
     parser.add_argument("--output", default="low_rank_spatial_v4")
+    parser.add_argument("--output-profile", default="profiles/google_general_spatial_v4.json")
     parser.add_argument("--events-per-seed", type=int, default=256)
     parser.add_argument("--seed", type=int, default=20260818)
+    parser.add_argument("--excluded-main-channel", type=int, default=26)
     args = parser.parse_args()
 
     output = Path(args.output)
@@ -214,7 +216,9 @@ def main() -> None:
         all_metadata.split.isin(["calibration", "validation"]).to_numpy()
     )
     metadata = all_metadata.iloc[allowed].reset_index(drop=True)
-    observations = archive["observations"][allowed, :, : len(COORDS)]
+    observations = mapped_main_observations(
+        archive["observations"][allowed], args.excluded_main_channel
+    )
     real = spatial_features(
         observations, archive["time_ms"], fit_radial_descriptors=False
     )
@@ -335,8 +339,11 @@ def main() -> None:
         "test_split_evaluated": False,
         "validation_used_for_selection": False,
         "event_templates_stored": False,
+        "excluded_main_channel_zero_based": args.excluded_main_channel,
+        "channel_mapping_status": "assumed from public column order; extra channel unidentified",
     }
-    profile_path = Path("profiles/google_general_spatial_v4.json")
+    profile_path = Path(args.output_profile)
+    profile_path.parent.mkdir(parents=True, exist_ok=True)
     profile_path.write_text(json.dumps(profile, indent=2) + "\n")
 
     outer_pivot = outer.pivot(index="outer_fold", columns="model", values=SCORE_METRICS)
@@ -373,12 +380,17 @@ def main() -> None:
         ].to_dict(orient="records"),
         "development_validation": validation_table.to_dict(orient="records"),
         "test_split_evaluated": False,
+        "main_channel_mapping_assumption": {
+            "excluded_zero_based_channel": args.excluded_main_channel,
+            "status": "assumed from public column order; extra channel unidentified",
+        },
         "validity_guards": [
             "Outer held-out recordings are excluded from basis fitting and inner candidate selection.",
             "No event map, epicenter list, or nearest real template is stored.",
             "Only positive covariance missing from the v3 simulator is modeled.",
             "Validation is not used for selection and is labeled development validation.",
             "The previously inspected MAIN test split is not reused.",
+            "Spatial claims are conditional on the explicit MAIN channel-mapping assumption.",
         ],
     }
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

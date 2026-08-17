@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from evaluate_fast_spatial_on_main import spatial_features
+from evaluate_fast_spatial_on_main import mapped_main_observations, spatial_features
 from evaluate_simulator_fidelity import raw_rmse_test
 from simulate_events import deep_merge, load_config, simulate
 
@@ -197,10 +197,12 @@ def main() -> None:
     parser.add_argument("--profile", default="profiles/google_fast_wavefront.json")
     parser.add_argument("--observation-profile", default="profiles/google_main_calibrated.json")
     parser.add_argument("--output", default="general_spatial_model_selection")
+    parser.add_argument("--output-profile", default="profiles/google_general_spatial_v2.json")
     parser.add_argument("--simulated-events", type=int, default=256)
     parser.add_argument("--simulation-seeds", type=int, default=3)
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=20260816)
+    parser.add_argument("--excluded-main-channel", type=int, default=26)
     args = parser.parse_args()
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
@@ -208,7 +210,9 @@ def main() -> None:
     archive = np.load(args.real)
     all_metadata = pd.read_csv(args.metadata)
     allowed = np.flatnonzero(all_metadata.split.isin(["calibration", "validation"]).to_numpy())
-    observations = archive["observations"][allowed, :, :26]
+    observations = mapped_main_observations(
+        archive["observations"][allowed], args.excluded_main_channel
+    )
     time_ms = archive["time_ms"]
     metadata = all_metadata.iloc[allowed].reset_index(drop=True)
     calibration_indices = np.flatnonzero(metadata.split.eq("calibration").to_numpy())
@@ -321,10 +325,13 @@ def main() -> None:
                 "selected_candidate": selected_name,
                 "selection_rule": "lowest-complexity candidate within one SE of minimum CV score",
                 "validation_or_test_used_for_selection": False,
+                "excluded_main_channel_zero_based": args.excluded_main_channel,
+                "channel_mapping_status": "assumed from public column order; extra channel unidentified",
             },
         },
     )
-    profile_path = Path("profiles/google_general_spatial_v2.json")
+    profile_path = Path(args.output_profile)
+    profile_path.parent.mkdir(parents=True, exist_ok=True)
     profile_path.write_text(json.dumps(profile, indent=2) + "\n")
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4), constrained_layout=True)
@@ -360,6 +367,10 @@ def main() -> None:
         "validation_used_for_candidate_selection": False,
         "validation_is_a_blind_final_test": False,
         "validation": validation.to_dict(orient="records"),
+        "main_channel_mapping_assumption": {
+            "excluded_zero_based_channel": args.excluded_main_channel,
+            "status": "assumption; the public release does not identify the extra channel",
+        },
         "generality_guards": [
             "No per-qubit MAIN correction or event template is stored.",
             "The selected model adds only run/event observation hierarchy; broad-beta, core-halo, and wider-residual candidates were rejected.",

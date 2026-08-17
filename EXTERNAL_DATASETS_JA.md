@@ -116,7 +116,7 @@
 - 放射線伝播モデル自体の直接検証ではなく、syndrome observation layerの検証用
 - データ量が大きいため、最初は最小の5.7 GB archiveだけを使うべき
 
-判定: **syndrome生成器を実装した後に使う。**
+判定: **生成層は実装済み。次にbaseline fault率とdetection-event分布の較正に使う。**
 
 ## データ提供依頼が必要な有力候補
 
@@ -157,7 +157,7 @@ radiation eventと実syndromeを直接結ぶため、GNN/syndrome目的には最
 3. 観測方式を `relaxation`、`charge_parity`、`syndrome` の3 backendに分離する。
 4. Iaia/Zenodoでcontrolled injectionとCu mitigationを補助検証する。
 5. MIT、Willow、CLIQUEへraw event-window dataを依頼する。
-6. syndrome生成器完成後、Google surface-code datasetの最小archiveでbaseline syndromeを評価する。
+6. 実装済みsyndrome生成層を、Google surface-code datasetの最小archiveでbaseline較正する。
 
 ## 外部検証で比較する量
 
@@ -171,4 +171,3 @@ radiation eventと実syndromeを直接結ぶため、GNN/syndrome目的には最
 - mitigation前後の相対変化
 - eventごとの強度分布
 - syndromeではdetection-event density、cluster size、cluster lifetime
-

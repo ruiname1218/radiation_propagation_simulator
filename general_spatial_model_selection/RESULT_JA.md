@@ -82,7 +82,7 @@ outlier percentile中央値が期待される50付近へ移った。量子ビッ
 - MAIN 100マイクロ秒データでは高速wavefront speedを検証できない
 - 別の超伝導deviceでの外部検証は未実施
 - 量子ビット配置は現在もGoogle 26座標がCLI既定値
-- syndrome observation layerは未実装
+- syndrome observation layerは後から実装されたが、実syndromeへの較正は未実施
 - map nearest RMSEはわずかに悪化している
 
 したがって「一般化が証明された」のではなく、**Google内部で過学習を抑えた改善が確認され、別device

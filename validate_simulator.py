@@ -22,7 +22,7 @@ def window_indices(time_ms: np.ndarray, start: float, end: float) -> np.ndarray:
     return np.flatnonzero((time_ms >= start) & (time_ms < end))
 
 
-def observed_speed(
+def observed_propagation_parameter(
     errors: np.ndarray, time_ms: np.ndarray, baseline: np.ndarray, truth: pd.Series
 ) -> tuple[float, float, int]:
     indices = window_indices(time_ms, -0.3, 2.0)
@@ -48,8 +48,27 @@ def observed_speed(
     if valid.sum() < 5:
         return np.nan, np.nan, int(valid.sum())
     regression = linregress(np.power(distance[valid], power), arrival[valid])
-    recovered_speed = 1000 / regression.slope if regression.slope > 0 else np.nan
-    return float(recovered_speed), float(regression.rvalue), int(valid.sum())
+    recovered = 1000 / regression.slope if regression.slope > 0 else np.nan
+    return float(recovered), float(regression.rvalue), int(valid.sum())
+
+
+def propagation_recovery_fields(truth: pd.Series, recovered: float) -> dict[str, float]:
+    """Name a recovered propagation parameter with the correct physical units."""
+    ballistic = truth.propagation_law == "ballistic"
+    true_speed = float(truth.apparent_speed_m_per_s) if ballistic else np.nan
+    true_diffusion = (
+        float(truth.diffusion_coefficient_mm2_per_ms) if not ballistic else np.nan
+    )
+    recovered_speed = recovered if ballistic else np.nan
+    recovered_diffusion = recovered if not ballistic else np.nan
+    return {
+        "true_speed_m_per_s": true_speed,
+        "recovered_speed_m_per_s": recovered_speed,
+        "speed_absolute_error_m_per_s": abs(recovered_speed - true_speed),
+        "true_diffusion_coefficient_mm2_per_ms": true_diffusion,
+        "recovered_diffusion_coefficient_mm2_per_ms": recovered_diffusion,
+        "diffusion_absolute_error_mm2_per_ms": abs(recovered_diffusion - true_diffusion),
+    }
 
 
 def decay_time(total: np.ndarray, time_ms: np.ndarray, peak_index: int, baseline: float) -> float:
@@ -104,9 +123,10 @@ def analyze_event(
     late_fit = fit_radial(
         late.sum(axis=0), len(late), estimated_baseline, center_fixed=fitted_center
     )
-    recovered_speed, arrival_r, arrival_qubits = observed_speed(
+    recovered_propagation, arrival_r, arrival_qubits = observed_propagation_parameter(
         errors, time_ms, estimated_baseline, truth
     )
+    propagation_fields = propagation_recovery_fields(truth, recovered_propagation)
     return {
         "event": event,
         "epicenter_region": truth.epicenter_region,
@@ -122,9 +142,7 @@ def analyze_event(
         "late_lambda_fit_mm": late_fit["lambda_mm"],
         "centroid_error_mm": float(np.linalg.norm(centroid - true_center)),
         "mle_epicenter_error_mm": float(np.linalg.norm(fitted_center - true_center)),
-        "true_speed_m_per_s": truth.apparent_speed_m_per_s,
-        "recovered_speed_m_per_s": recovered_speed,
-        "speed_absolute_error_m_per_s": abs(recovered_speed - truth.apparent_speed_m_per_s),
+        **propagation_fields,
         "arrival_distance_r": arrival_r,
         "arrival_qubits": arrival_qubits,
         "true_initial_beta": truth.initial_beta,
@@ -250,6 +268,7 @@ def main() -> None:
         centroid_error_median_mm=("centroid_error_mm", "median"),
         mle_error_median_mm=("mle_epicenter_error_mm", "median"),
         speed_mae_m_per_s=("speed_absolute_error_m_per_s", "mean"),
+        diffusion_mae_mm2_per_ms=("diffusion_absolute_error_mm2_per_ms", "mean"),
     )
     summary.to_csv(simulation / "recovery_summary.csv")
     plot_validation(simulation, recovery, comparison)

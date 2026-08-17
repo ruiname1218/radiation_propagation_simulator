@@ -26,7 +26,8 @@ from scipy.spatial.distance import cdist
 from scipy.stats import wasserstein_distance
 
 from analyze_fast import COORDS
-from evaluate_fast_spatial_on_main import spatial_features
+from evaluate_fast_spatial_on_main import mapped_main_observations, spatial_features
+from evaluate_simulator_fidelity import raw_rmse_test
 from simulate_events import deep_merge, load_config, quadratic_coordinate_field, simulate
 
 
@@ -117,6 +118,26 @@ def simulate_features(config: dict, seeds: list[int], events: int) -> dict[str, 
     return {name: np.concatenate(values, axis=0) for name, values in collected.items()}
 
 
+def population_mean_temporal_curve(
+    config: dict, seeds: list[int], events: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Generate a population mean without retaining every simulated event."""
+    accumulated = None
+    total_events = 0
+    result_time = None
+    for seed in seeds:
+        replicate = copy.deepcopy(config)
+        replicate["seed"] = seed
+        replicate["n_events"] = events
+        observations, _, time_ms, _, _ = simulate(replicate)
+        curve_sum = observations.sum(axis=(0, 2), dtype=np.float64) / observations.shape[2]
+        accumulated = curve_sum if accumulated is None else accumulated + curve_sum
+        total_events += len(observations)
+        result_time = time_ms
+    assert accumulated is not None and result_time is not None
+    return result_time, accumulated / total_events
+
+
 def energy_distance_multivariate(x: np.ndarray, y: np.ndarray, scale: np.ndarray) -> float:
     """Biased non-negative multivariate energy distance after fixed scaling."""
     x_scaled = x / scale
@@ -196,11 +217,13 @@ def main() -> None:
     parser.add_argument("--config", default="simulator_config.json")
     parser.add_argument("--profile", default="profiles/google_general_spatial_v2.json")
     parser.add_argument("--output", default="spatial_observation_v3")
+    parser.add_argument("--output-profile", default="profiles/google_general_spatial_v3.json")
     parser.add_argument("--events-per-seed", type=int, default=384)
     parser.add_argument("--simulation-seeds", type=int, default=2)
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--ridge", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=20260818)
+    parser.add_argument("--excluded-main-channel", type=int, default=26)
     args = parser.parse_args()
 
     output = Path(args.output)
@@ -211,7 +234,9 @@ def main() -> None:
     metadata = all_metadata.iloc[allowed].reset_index(drop=True)
     calibration_indices = np.flatnonzero(metadata.split.eq("calibration").to_numpy())
     validation_indices = np.flatnonzero(metadata.split.eq("validation").to_numpy())
-    observations = archive["observations"][allowed, :, : len(COORDS)]
+    observations = mapped_main_observations(
+        archive["observations"][allowed], args.excluded_main_channel
+    )
     real = spatial_features(observations, archive["time_ms"], fit_radial_descriptors=False)
 
     base = load_config(Path(args.config), Path(args.profile))
@@ -337,6 +362,46 @@ def main() -> None:
     validation = pd.DataFrame(validation_rows).drop_duplicates("candidate")
     validation.to_csv(output / "validation_comparison.csv", index=False)
 
+    nearest_rows = []
+    for name, generated in validation_features.items():
+        for group in ("map_shape", "pairwise_structure"):
+            nearest = raw_rmse_test(
+                generated[group], real[group][validation_indices], k=5
+            )
+            nearest_rows.append(
+                {
+                    "model": name,
+                    "feature": group,
+                    "nearest_rmse": float(nearest.nearest_rmse.mean()),
+                    "coverage_95": float((~nearest.outside_simulation_95pct).mean()),
+                    "median_percentile": float(nearest.outlier_percentile.median()),
+                }
+            )
+    pd.DataFrame(nearest_rows).to_csv(
+        output / "validation_nearest_metrics.csv", index=False
+    )
+
+    temporal_rows = []
+    for name, config in (("v2", base), ("v3", final_config)):
+        simulated_time, simulated_curve = population_mean_temporal_curve(
+            config, validation_seeds, 512
+        )
+        real_selected = np.isin(np.round(archive["time_ms"], 8), np.round(simulated_time, 8))
+        real_curve = observations[validation_indices][:, real_selected].mean(axis=(0, 2))
+        if len(real_curve) != len(simulated_curve):
+            raise ValueError("real and simulated temporal grids do not match")
+        temporal_rows.append(
+            {
+                "model": name,
+                "population_mean_temporal_rmse": float(
+                    np.sqrt(np.mean(np.square(simulated_curve - real_curve)))
+                ),
+            }
+        )
+    pd.DataFrame(temporal_rows).to_csv(
+        output / "validation_temporal_sanity.csv", index=False
+    )
+
     source_profile = json.loads(Path(args.profile).read_text())
     profile_override = selected["override"]
     if selected["fit_smooth_device_response"]:
@@ -357,8 +422,11 @@ def main() -> None:
         "validation_or_test_used_for_selection": False,
         "free_per_qubit_parameters": False,
         "smooth_device_coefficients": 5 if selected["fit_smooth_device_response"] else 0,
+        "excluded_main_channel_zero_based": args.excluded_main_channel,
+        "channel_mapping_status": "assumed from public column order; extra channel unidentified",
     }
-    profile_path = Path("profiles/google_general_spatial_v3.json")
+    profile_path = Path(args.output_profile)
+    profile_path.parent.mkdir(parents=True, exist_ok=True)
     profile_path.write_text(json.dumps(profile, indent=2) + "\n")
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4), constrained_layout=True)
@@ -403,6 +471,10 @@ def main() -> None:
         "selected_candidate": selected_name,
         "profile": str(profile_path),
         "test_split_evaluated": False,
+        "main_channel_mapping_assumption": {
+            "excluded_zero_based_channel": args.excluded_main_channel,
+            "status": "assumed from public column order; extra channel unidentified",
+        },
         "calibration_cv": summary.to_dict(orient="records"),
         "final_smooth_coefficients": final_coefficients.tolist(),
         "validation": validation.to_dict(orient="records"),
@@ -411,6 +483,7 @@ def main() -> None:
             "The FAST latent wavefront, speed, source, lambda, and beta priors remain frozen.",
             "The device field has five smooth coefficients, not one correction per qubit.",
             "Validation is a development check and is not a new blind final test.",
+            "Spatial claims are conditional on the explicit MAIN channel-mapping assumption.",
         ],
     }
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")

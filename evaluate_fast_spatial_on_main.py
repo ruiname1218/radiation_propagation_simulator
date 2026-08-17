@@ -34,6 +34,47 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def mapped_main_observations(
+    observations: np.ndarray, excluded_channel: int = 26
+) -> np.ndarray:
+    """Map 27-channel MAIN data to the published 26-coordinate layout.
+
+    The public files do not identify which one of the 27 measured channels lacks
+    a published coordinate. The historical analysis assumes zero-based channel
+    26 is the undocumented channel; exposing the choice makes that assumption
+    auditable and allows sensitivity analyses with alternative exclusions.
+    """
+    if observations.ndim != 3 or observations.shape[2] != 27:
+        raise ValueError(f"expected event x time x 27 MAIN observations, got {observations.shape}")
+    if not 0 <= excluded_channel < observations.shape[2]:
+        raise ValueError("excluded MAIN channel must be between 0 and 26")
+    return np.delete(observations, excluded_channel, axis=2)
+
+
+def cluster_bootstrap_coverage_interval(
+    outside: np.ndarray,
+    dataset_ids: np.ndarray,
+    *,
+    seed: int,
+    replicates: int = 10_000,
+) -> tuple[float, float]:
+    """Return a recording-cluster bootstrap interval for event-weighted coverage."""
+    inside = ~np.asarray(outside, dtype=bool)
+    dataset_ids = np.asarray(dataset_ids)
+    unique = np.unique(dataset_ids)
+    if len(unique) == 0:
+        return np.nan, np.nan
+    cluster_values = [inside[dataset_ids == dataset] for dataset in unique]
+    rng = np.random.default_rng(seed)
+    estimates = np.empty(replicates)
+    for replicate in range(replicates):
+        sampled = rng.integers(0, len(unique), size=len(unique))
+        values = np.concatenate([cluster_values[index] for index in sampled])
+        estimates[replicate] = values.mean()
+    lower, upper = np.quantile(estimates, [0.025, 0.975])
+    return float(lower), float(upper)
+
+
 def peak_aligned_time(observations: np.ndarray, time_ms: np.ndarray) -> np.ndarray:
     """Return one relative time vector per event using the MAIN peak convention."""
     aligned = np.empty((len(observations), len(time_ms)), dtype=np.float32)
@@ -223,15 +264,21 @@ def main() -> None:
     parser.add_argument("--output", default="main_spatial_zero_shot")
     parser.add_argument("--simulated-events", type=int, default=1024)
     parser.add_argument("--seed", type=int, default=20260816)
+    parser.add_argument(
+        "--excluded-main-channel",
+        type=int,
+        default=26,
+        help="zero-based MAIN channel excluded from the 26-coordinate mapping",
+    )
     args = parser.parse_args()
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     real_archive = np.load(args.real)
     all_main = real_archive["observations"]
-    if all_main.shape[2] != 27:
-        raise ValueError(f"expected 27 MAIN channels, got {all_main.shape[2]}")
-    real_observations = all_main[:, :, :26]
+    real_observations = mapped_main_observations(
+        all_main, args.excluded_main_channel
+    )
     metadata = pd.read_csv(args.metadata)
     if len(metadata) != len(real_observations):
         raise ValueError("MAIN metadata and event bank lengths differ")
@@ -283,12 +330,28 @@ def main() -> None:
         .reset_index()
     )
     summary["inside_95pct_fraction"] = summary.inside_95pct / summary.real_events
-    summary["binomial_p_value_vs_95pct_coverage"] = summary.apply(
+    summary["naive_event_independence_p_value_vs_95pct_coverage"] = summary.apply(
         lambda row: binomtest(
             int(row.inside_95pct), int(row.real_events), 0.95, alternative="less"
         ).pvalue,
         axis=1,
     )
+    summary["recording_clusters"] = 0
+    summary["cluster_bootstrap_coverage_ci_low"] = np.nan
+    summary["cluster_bootstrap_coverage_ci_high"] = np.nan
+    for row_index, row in summary.iterrows():
+        selected = fidelity[
+            fidelity.split.eq(row.split)
+            & fidelity.feature_group.eq(row.feature_group)
+        ]
+        lower, upper = cluster_bootstrap_coverage_interval(
+            selected.outside_simulation_95pct.to_numpy(),
+            selected.source_dataset.to_numpy(),
+            seed=args.seed + row_index,
+        )
+        summary.loc[row_index, "recording_clusters"] = selected.source_dataset.nunique()
+        summary.loc[row_index, "cluster_bootstrap_coverage_ci_low"] = lower
+        summary.loc[row_index, "cluster_bootstrap_coverage_ci_high"] = upper
     summary.to_csv(output / "fidelity_summary.csv", index=False)
     scalar_rows = []
     for split in ("calibration", "validation", "test", "all"):
@@ -317,14 +380,22 @@ def main() -> None:
             "events aligned to a common 1 ms-smoothed peak",
             "per-event pre-event baseline removed",
             "positive spatial excess normalized to unit total",
-            "undocumented MAIN channel 27 excluded",
+            f"zero-based MAIN channel {args.excluded_main_channel} excluded",
         ],
+        "main_channel_mapping_assumption": {
+            "excluded_zero_based_channel": args.excluded_main_channel,
+            "mapped_zero_based_channels": [
+                channel for channel in range(27) if channel != args.excluded_main_channel
+            ],
+            "status": "assumption; the public release does not identify the extra channel",
+        },
         "simulated_events": len(simulated_observations),
         "main_events": len(real_observations),
         "main_test_results": test_summary.to_dict(orient="records"),
         "limits": [
             "This validates coarse post-peak spatial shape, not sub-100-us wavefront speed.",
-            "The first 26 MAIN bit columns are assumed to follow the published 26-coordinate order; the undocumented 27th bit is excluded.",
+            "The selected 26 MAIN bit columns are assumed to follow the published 26-coordinate order; the identity of the extra channel is not documented.",
+            "Event-level binomial p-values assume independence and are labeled naive; recording-cluster bootstrap coverage intervals are also reported.",
             "Positive-excess normalization removes amplitude and baseline information to isolate spatial shape.",
             "The FAST profile was designed after inspecting only three FAST events, so failure can reflect an uncertain FAST prior as well as a wrong kernel.",
             "The MAIN spatial test split is inspected for the first time by this analysis and must not be reused as a blind test after tuning.",

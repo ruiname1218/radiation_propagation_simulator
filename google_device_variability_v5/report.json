@@ -4,50 +4,55 @@
   "selected_device_log_sd": 0.05,
   "selected_event_log_sd": 0.1,
   "development_validation_percent_improvement": {
-    "map_energy": 10.706835408015625,
-    "pairwise_energy": 21.59543798438405,
-    "mean_map_rmse": 6.568569998677088,
-    "radius_w1_mm": -12.513805053129046,
-    "anisotropy_w1": 16.077848297792453,
-    "map_nearest_rmse": 0.7078481530339631,
-    "pairwise_nearest_rmse": -3.3623220026189227
+    "map_energy": 11.222680975612898,
+    "pairwise_energy": 24.53987778610298,
+    "mean_map_rmse": 7.011601093084097,
+    "radius_w1_mm": -12.280515603094845,
+    "anisotropy_w1": 17.11802681883413,
+    "map_nearest_rmse": 0.6988626442254731,
+    "pairwise_nearest_rmse": -1.6374832860383437
   },
   "development_validation": [
     {
       "model": "v3",
-      "map_energy": 1.238249991473948,
-      "pairwise_energy": 0.3127010560171044,
-      "mean_map_rmse": 0.008594360904063032,
-      "radius_w1_mm": 0.07163075497335768,
-      "anisotropy_w1": 0.07464056808738204,
-      "map_nearest_rmse": 0.02297324428187344,
+      "map_energy": 1.240751095334451,
+      "pairwise_energy": 0.27153527608093597,
+      "mean_map_rmse": 0.008643693078853225,
+      "radius_w1_mm": 0.07140399982114679,
+      "anisotropy_w1": 0.07215222047195449,
+      "map_nearest_rmse": 0.022987081512691934,
       "map_coverage_95": 1.0,
-      "map_median_percentile": 53.08473252635689,
-      "pairwise_nearest_rmse": 0.00034332537205348585,
+      "map_median_percentile": 53.88520109332292,
+      "pairwise_nearest_rmse": 0.0003463272452094388,
       "pairwise_coverage_95": 1.0,
-      "pairwise_median_percentile": 48.965247950019524
+      "pairwise_median_percentile": 50.117141741507226
     },
     {
       "model": "v5",
-      "map_energy": 1.105672602947065,
-      "pairwise_energy": 0.2451718933884166,
-      "mean_map_rmse": 0.008029834292140714,
-      "radius_w1_mm": 0.0805944880088082,
-      "anisotropy_w1": 0.06263997078168226,
-      "map_nearest_rmse": 0.02281062859653222,
+      "map_energy": 1.1015055582036428,
+      "pairwise_energy": 0.20490085118451695,
+      "mean_map_rmse": 0.008037631800453518,
+      "radius_w1_mm": 0.08017277916041653,
+      "anisotropy_w1": 0.059801184021180995,
+      "map_nearest_rmse": 0.02282643338700207,
       "map_coverage_95": 1.0,
-      "map_median_percentile": 53.00663803201874,
-      "pairwise_nearest_rmse": 0.00035486907657861347,
+      "map_median_percentile": 53.94377196407653,
+      "pairwise_nearest_rmse": 0.00035199829596474036,
       "pairwise_coverage_95": 1.0,
-      "pairwise_median_percentile": 52.94806716126513
+      "pairwise_median_percentile": 54.002342834830145
     }
   ],
   "test_split_evaluated": false,
+  "main_channel_mapping_assumption": {
+    "excluded_zero_based_channel": 26,
+    "status": "assumed from public column order; extra channel unidentified"
+  },
   "validity_guards": [
     "Candidates are selected using calibration recordings only.",
     "All candidates use identical simulation-bank sizes and seeds.",
     "No event template, epicenter, or new per-qubit parameter is learned.",
     "The change only reduces excess random device-to-device variability for a same-device Google generator.",
-    "Validation is not used for selection and is not claimed as a new blind test."
+    "Validation is not used for selection and is not claimed as a new blind test.",
+    "Spatial claims are conditional on the explicit MAIN channel-mapping assumption."
   ]
 }

@@ -1,6 +1,6 @@
 evidence,passed,total,nearest_rmse,status
-MAIN held-out absolute profile,53,53,0.0369245168381084,independent temporal test
-MAIN held-out normalized shape,51,53,0.1478709939497857,independent temporal test
+MAIN held-out absolute profile,53,53,0.0380557865462032,independent temporal test
+MAIN held-out normalized shape,53,53,0.1491995573818854,independent temporal test
 FAST spatial point comparison,3,3,0.14612917772870943,calibrated reproduction check
 wavefront arrival shape,15,15,101.22055879687824,leave-one-event-out; only 3 unique events
 wavefront apparent speed,15,15,0.3531415878298152,leave-one-event-out; apparent response speed

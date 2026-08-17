@@ -129,7 +129,7 @@ def draw_graph(fig):
         ("RESIDUAL", "spatial GP\ntime correlation", PURPLE),
         ("OBSERVE", "baseline\nsensitivity", GREEN),
         ("SCALE", "match target\npeak distribution", YELLOW),
-        ("OUTPUT", "Bernoulli 0/1\n+ truth labels", TEXT),
+        ("OUTPUT", "error / syndrome\n+ truth labels", TEXT),
     ]
     for i, (x, (title, body, color)) in enumerate(zip(xs, stages)):
         ax.add_patch(Circle((x, 0.59), 0.033, facecolor=color + "25", edgecolor=color, lw=1.3))
@@ -322,12 +322,12 @@ def draw_algorithm(fig):
         0.20,
         "OUTPUT",
         "simulated_events.npz: observations[event,time,qubit], time_ms, coords, baselines\n"
-        "true_parameters.csv: epicenter, speed, beta, lambda, strength, sources  |  resolved_config.json",
+        "optional syndrome_events.npz: Pauli faults, stabilizer syndromes, detection events",
         BLUE,
         8.0,
         6.7,
     )
-    ax.text(0.04, 0.025, "Current endpoint: physical-qubit error bits. Stabilizer syndromes and detector events are not implemented yet.", color=RED, fontsize=7.4)
+    ax.text(0.04, 0.025, "Syndrome layer implemented; graph proxy and RReCS-to-Pauli mapping are not hardware-calibrated yet.", color=RED, fontsize=7.4)
 
 
 def draw_selection(fig, ev):
@@ -372,15 +372,18 @@ def draw_results(fig, ev):
     ax.text(0.58, 0.79, "old", color=MUTED, fontsize=7, ha="right")
     ax.text(0.78, 0.79, "v2", color=MUTED, fontsize=7, ha="right")
     ax.text(0.96, 0.79, "change", color=MUTED, fontsize=7, ha="right")
-    result_row(ax, 0.70, "raw coverage", pct(old_raw), pct(new_raw), "+96.2 pp")
+    raw_coverage_change = 100 * (new_raw.inside_95pct_fraction - old_raw.inside_95pct_fraction)
+    result_row(ax, 0.70, "raw coverage", pct(old_raw), pct(new_raw), f"{raw_coverage_change:+.1f} pp")
     raw_change = 100 * (new_raw.mean_nearest_rmse / old_raw.mean_nearest_rmse - 1)
     result_row(ax, 0.62, "raw nearest RMSE", f"{old_raw.mean_nearest_rmse:.4f}", f"{new_raw.mean_nearest_rmse:.4f}", f"{raw_change:+.1f}%", False)
-    result_row(ax, 0.54, "normalized-shape coverage", pct(old_shape), pct(new_shape), "+92.5 pp")
+    shape_coverage_change = 100 * (new_shape.inside_95pct_fraction - old_shape.inside_95pct_fraction)
+    result_row(ax, 0.54, "normalized-shape coverage", pct(old_shape), pct(new_shape), f"{shape_coverage_change:+.1f} pp")
     shape_change = 100 * (new_shape.mean_nearest_rmse / old_shape.mean_nearest_rmse - 1)
     result_row(ax, 0.46, "normalized-shape RMSE", f"{old_shape.mean_nearest_rmse:.4f}", f"{new_shape.mean_nearest_rmse:.4f}", f"{shape_change:+.1f}%")
     ax.plot([0.04, 0.96], [0.405, 0.405], color=GRID, lw=1)
     ax.text(0.04, 0.35, "SPATIAL | separate MAIN validation n=56", color=BLUE, fontsize=8.6, fontweight="bold")
-    result_row(ax, 0.27, "map coverage / RMSE", f"{100*so.map_shape_coverage:.1f}% / {so.map_shape_nearest_rmse:.5f}", f"{100*sn.map_shape_coverage:.0f}% / {sn.map_shape_nearest_rmse:.5f}", "+0.5% RMSE", False)
+    map_delta = 100 * (sn.map_shape_nearest_rmse / so.map_shape_nearest_rmse - 1)
+    result_row(ax, 0.27, "map coverage / RMSE", f"{100*so.map_shape_coverage:.1f}% / {so.map_shape_nearest_rmse:.5f}", f"{100*sn.map_shape_coverage:.0f}% / {sn.map_shape_nearest_rmse:.5f}", f"{map_delta:+.1f}% RMSE", map_delta < 0)
     pair_delta = 100 * (sn.pairwise_structure_nearest_rmse / so.pairwise_structure_nearest_rmse - 1)
     result_row(ax, 0.19, "pairwise coverage / RMSE", f"{100*so.pairwise_structure_coverage:.0f}% / {so.pairwise_structure_nearest_rmse:.6f}", f"{100*sn.pairwise_structure_coverage:.0f}% / {sn.pairwise_structure_nearest_rmse:.6f}", f"{pair_delta:+.1f}% RMSE")
     ax.text(0.04, 0.105, "FAST wavefront LOEO: arrival shape + apparent speed 15/15 | rise width 10/15 (3 real events x 5 seeds)", color=YELLOW, fontsize=7.1)
@@ -469,6 +472,7 @@ def main():
     svg = OUT / "final_model_technical_infographic_en.svg"
     fig.savefig(png, dpi=180, facecolor=BG, bbox_inches="tight")
     fig.savefig(svg, facecolor=BG, bbox_inches="tight")
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
     plt.close(fig)
     print(png)
     print(svg)

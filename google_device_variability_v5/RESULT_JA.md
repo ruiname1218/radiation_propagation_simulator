@@ -68,17 +68,17 @@ calibration CVでは約8.0%改善した。
 
 | 指標（低いほど良い） | v3 | v5 | 変化 |
 |---|---:|---:|---:|
-| map energy distance | 1.2383 | 1.1057 | 10.7%改善 |
-| pairwise energy distance | 0.3127 | 0.2452 | 21.6%改善 |
-| mean map RMSE | 0.008594 | 0.008030 | 6.6%改善 |
-| anisotropy W1 | 0.07464 | 0.06264 | 16.1%改善 |
-| map nearest RMSE | 0.022973 | 0.022811 | 0.7%改善 |
-| radius W1 (mm) | 0.07163 | 0.08059 | 12.5%悪化 |
-| pairwise nearest RMSE | 0.000343 | 0.000355 | 3.4%悪化 |
+| map energy distance | 1.2408 | 1.1015 | 11.2%改善 |
+| pairwise energy distance | 0.2715 | 0.2049 | 24.5%改善 |
+| mean map RMSE | 0.008644 | 0.008038 | 7.0%改善 |
+| anisotropy W1 | 0.07215 | 0.05980 | 17.1%改善 |
+| map nearest RMSE | 0.022987 | 0.022826 | 0.7%改善 |
+| radius W1 (mm) | 0.07140 | 0.08017 | 12.3%悪化 |
+| pairwise nearest RMSE | 0.000346 | 0.000352 | 1.6%悪化 |
 | map coverage | 100% | 100% | 維持 |
 | pairwise coverage | 100% | 100% | 維持 |
 
-7個の主要誤差の相対変化を同じ重みで平均すると、development validationで約5.7%の総合改善となる。
+7個の主要誤差の相対変化を同じ重みで平均すると、development validationで約6.7%の総合改善となる。
 特に分布全体と平均mapは改善した。一方、個別eventのnearest精度はほぼ同じであり、v5を「個別mapの
 高精度再現」と説明してはいけない。
 
@@ -88,9 +88,9 @@ calibration CVでは約8.0%改善した。
 
 | v3 | v5 |
 |---:|---:|
-| 0.089873 | 0.089941 |
+| 0.089887 | 0.089921 |
 
-差は約0.08%で、実質的に変化していない。
+差は約0.04%で、実質的に変化していない。
 
 ## 実用上の判断
 

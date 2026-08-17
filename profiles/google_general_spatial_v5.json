@@ -1,10 +1,5 @@
 {
   "profile_name": "google_general_spatial_v5",
-  "time": {
-    "start_ms": -20.0,
-    "end_ms": 100.0,
-    "dt_ms": 0.1
-  },
   "strength": {
     "prompt_fraction": [
       0.75,
@@ -163,7 +158,9 @@
     "group_cv_folds": 5,
     "selected_candidate": "unified_observation",
     "selection_rule": "lowest-complexity candidate within one SE of minimum CV score",
-    "validation_or_test_used_for_selection": false
+    "validation_or_test_used_for_selection": false,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
   },
   "observation_spatial_mixing": {
     "enabled": true,
@@ -176,13 +173,18 @@
     "enabled": true,
     "model": "quadratic_log_field",
     "coefficients": [
-      0.037635401054482286,
-      0.021194809239614903,
-      -0.01621715854407373,
-      0.09781110461775791,
-      0.0519283761631877
+      0.03690518187754906,
+      0.020500206254745138,
+      -0.016859379549434964,
+      0.09840421146277009,
+      0.051915831988142744
     ],
     "maximum_abs_log_sensitivity": 0.75
+  },
+  "time": {
+    "start_ms": -20.0,
+    "end_ms": 100.0,
+    "dt_ms": 0.1
   },
   "spatial_calibration_provenance": {
     "selection_data": "MAIN calibration recordings only",
@@ -193,7 +195,9 @@
     "ridge": 1.0,
     "validation_or_test_used_for_selection": false,
     "free_per_qubit_parameters": false,
-    "smooth_device_coefficients": 5
+    "smooth_device_coefficients": 5,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
   },
   "device_variability_calibration_provenance": {
     "selection_data": "MAIN calibration recordings only",
@@ -203,6 +207,8 @@
     "selection_rule": "lowest complexity within one SE of minimum grouped-CV score",
     "validation_used_for_selection": false,
     "test_split_evaluated": false,
-    "new_spatial_templates_or_qubit_parameters": 0
+    "new_spatial_templates_or_qubit_parameters": 0,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
   }
 }

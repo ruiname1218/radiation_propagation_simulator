@@ -161,10 +161,33 @@ def draw_equation(fig):
     chip(ax, 0.56, 0.10, "decay: 約15–18 ms", GREEN, 0.34)
 
 
-def draw_validation(fig):
+def draw_validation(fig, validation, temporal):
     ax = rounded_panel(fig, [0.035, 0.055, 0.57, 0.265], "05  実データとの一致度（Google内部評価）", GREEN)
+    old_spatial = validation.set_index("candidate").loc["frozen_fast"]
+    new_spatial = validation.set_index("candidate").loc["unified_observation"]
+
+    def temporal_row(model, feature_group):
+        row = temporal[
+            (temporal["split"] == "test")
+            & (temporal["model"] == model)
+            & (temporal["feature_group"] == feature_group)
+        ]
+        if len(row) != 1:
+            raise RuntimeError(f"temporal result missing: {model}/{feature_group}")
+        return row.iloc[0]
+
+    old_shape = temporal_row("legacy_fast_profile", "normalized_shape")
+    new_raw = temporal_row("hierarchical_main_profile", "raw")
+    new_shape = temporal_row("hierarchical_main_profile", "normalized_shape")
+    rmse_change = lambda old, new: 100 * (new / old - 1)
     labels = ["時間 raw\nMAIN test", "時間 shape\nMAIN test", "空間 map\nvalidation", "距離相関\nvalidation", "rise width\nFAST"]
-    values = np.asarray([100.0, 96.2, 100.0, 100.0, 66.7])
+    values = np.asarray([
+        100 * new_raw["inside_95pct_fraction"],
+        100 * new_shape["inside_95pct_fraction"],
+        100 * new_spatial["map_shape_coverage"],
+        100 * new_spatial["pairwise_structure_coverage"],
+        100 * 10 / 15,
+    ])
     colors = [GREEN, GREEN, BLUE, BLUE, YELLOW]
     y = np.arange(len(values))[::-1]
     chart = ax.inset_axes([0.05, 0.16, 0.58, 0.64])
@@ -181,11 +204,14 @@ def draw_validation(fig):
         chart.text(min(value + 1.3, 102), yi, f"{value:.1f}%", color=TEXT, va="center", fontsize=8.5)
     ax.text(0.67, 0.76, "RMSEの変化", color=TEXT, fontsize=10.5, fontweight="bold")
     ax.text(0.67, 0.61, "時間shape", color=MUTED, fontsize=9)
-    ax.text(0.94, 0.61, "−14.6%", color=GREEN, fontsize=10, ha="right", fontweight="bold")
+    shape_change = rmse_change(old_shape["mean_nearest_rmse"], new_shape["mean_nearest_rmse"])
+    ax.text(0.94, 0.61, f"{shape_change:+.1f}%", color=GREEN if shape_change < 0 else ORANGE, fontsize=10, ha="right", fontweight="bold")
     ax.text(0.67, 0.47, "pairwise空間", color=MUTED, fontsize=9)
-    ax.text(0.94, 0.47, "−10.6%", color=GREEN, fontsize=10, ha="right", fontweight="bold")
+    pair_change = rmse_change(old_spatial["pairwise_structure_nearest_rmse"], new_spatial["pairwise_structure_nearest_rmse"])
+    ax.text(0.94, 0.47, f"{pair_change:+.1f}%", color=GREEN if pair_change < 0 else ORANGE, fontsize=10, ha="right", fontweight="bold")
     ax.text(0.67, 0.33, "個別map", color=MUTED, fontsize=9)
-    ax.text(0.94, 0.33, "+0.5%", color=ORANGE, fontsize=10, ha="right", fontweight="bold")
+    map_change = rmse_change(old_spatial["map_shape_nearest_rmse"], new_spatial["map_shape_nearest_rmse"])
+    ax.text(0.94, 0.33, f"{map_change:+.1f}%", color=GREEN if map_change < 0 else ORANGE, fontsize=10, ha="right", fontweight="bold")
     ax.text(0.67, 0.16, "注意: coverageは正解率ではなく\n実データを分布内に含む割合", color=YELLOW, fontsize=8.2, linespacing=1.45)
 
 
@@ -218,6 +244,7 @@ def main():
     # Fail early if the expected latest profile/results are absent.
     profile = json.loads(Path("profiles/google_general_spatial_v2.json").read_text())
     validation = pd.read_csv("general_spatial_model_selection/validation_comparison.csv")
+    temporal = pd.read_csv("main_model_comparison/fidelity_summary.csv")
     assert profile["calibration_provenance"]["selected_candidate"] == "unified_observation"
     assert "unified_observation" in validation.candidate.to_list()
 
@@ -239,7 +266,7 @@ def main():
     draw_pipeline(fig)
     draw_event_evolution(fig)
     draw_equation(fig)
-    draw_validation(fig)
+    draw_validation(fig, validation, temporal)
     draw_trust(fig)
     fig.text(
         0.5,
@@ -252,7 +279,9 @@ def main():
 
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / "simulator_infographic_ja.png", dpi=180, facecolor=BG, bbox_inches="tight")
-    fig.savefig(OUT / "simulator_infographic_ja.svg", facecolor=BG, bbox_inches="tight")
+    svg = OUT / "simulator_infographic_ja.svg"
+    fig.savefig(svg, facecolor=BG, bbox_inches="tight")
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
     plt.close(fig)
     print(OUT / "simulator_infographic_ja.png")
     print(OUT / "simulator_infographic_ja.svg")

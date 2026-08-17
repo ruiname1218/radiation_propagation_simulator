@@ -3,13 +3,13 @@
   "final_selected_candidate": "rank0",
   "final_fitted_rank": 0,
   "nested_outer_mean_v4_over_v3": {
-    "map_energy": 0.9024570531015982,
-    "pairwise_energy": 1.117305992242666,
-    "mean_map_rmse": 0.9364724342384194,
-    "radius_w1_mm": 0.8313639555549557,
-    "anisotropy_w1": 0.579909060698848,
-    "map_nearest_rmse": 0.9871662828878744,
-    "pairwise_nearest_rmse": 0.9860257072230512
+    "map_energy": 0.919285036838429,
+    "pairwise_energy": 1.1543638633836923,
+    "mean_map_rmse": 0.945967546598089,
+    "radius_w1_mm": 0.9478989997550095,
+    "anisotropy_w1": 0.46272983670372386,
+    "map_nearest_rmse": 0.9770504682847385,
+    "pairwise_nearest_rmse": 0.9898095523229333
   },
   "outer_fold_selected_candidates": [
     {
@@ -18,7 +18,7 @@
     },
     {
       "outer_fold": 1,
-      "inner_selected_candidate": "rank2_half"
+      "inner_selected_candidate": "rank2_full"
     },
     {
       "outer_fold": 2,
@@ -30,45 +30,50 @@
     },
     {
       "outer_fold": 4,
-      "inner_selected_candidate": "rank0"
+      "inner_selected_candidate": "rank4_half"
     }
   ],
   "development_validation": [
     {
       "model": "v3",
-      "map_energy": 1.4171749047510378,
-      "pairwise_energy": 0.3049599348768641,
-      "mean_map_rmse": 0.00913124059464233,
-      "radius_w1_mm": 0.0897572425450098,
-      "anisotropy_w1": 0.07066635017100284,
-      "map_nearest_rmse": 0.02338945974006204,
+      "map_energy": 1.435822577290887,
+      "pairwise_energy": 0.26274728898702193,
+      "mean_map_rmse": 0.00925600614040831,
+      "radius_w1_mm": 0.09079631748821348,
+      "anisotropy_w1": 0.06823761701746119,
+      "map_nearest_rmse": 0.02341967687089946,
       "map_coverage_95": 1.0,
-      "map_median_percentile": 51.52895250487964,
-      "pairwise_nearest_rmse": 0.000354718055073644,
+      "map_median_percentile": 51.82173064411191,
+      "pairwise_nearest_rmse": 0.00035384761041450726,
       "pairwise_coverage_95": 1.0,
-      "pairwise_median_percentile": 49.51203643461288
+      "pairwise_median_percentile": 49.381912817176314
     },
     {
       "model": "v4",
-      "map_energy": 1.4171749047510378,
-      "pairwise_energy": 0.3049599348768641,
-      "mean_map_rmse": 0.00913124059464233,
-      "radius_w1_mm": 0.0897572425450098,
-      "anisotropy_w1": 0.07066635017100284,
-      "map_nearest_rmse": 0.02338945974006204,
+      "map_energy": 1.435822577290887,
+      "pairwise_energy": 0.26274728898702193,
+      "mean_map_rmse": 0.00925600614040831,
+      "radius_w1_mm": 0.09079631748821348,
+      "anisotropy_w1": 0.06823761701746119,
+      "map_nearest_rmse": 0.02341967687089946,
       "map_coverage_95": 1.0,
-      "map_median_percentile": 51.52895250487964,
-      "pairwise_nearest_rmse": 0.000354718055073644,
+      "map_median_percentile": 51.82173064411191,
+      "pairwise_nearest_rmse": 0.00035384761041450726,
       "pairwise_coverage_95": 1.0,
-      "pairwise_median_percentile": 49.51203643461288
+      "pairwise_median_percentile": 49.381912817176314
     }
   ],
   "test_split_evaluated": false,
+  "main_channel_mapping_assumption": {
+    "excluded_zero_based_channel": 26,
+    "status": "assumed from public column order; extra channel unidentified"
+  },
   "validity_guards": [
     "Outer held-out recordings are excluded from basis fitting and inner candidate selection.",
     "No event map, epicenter list, or nearest real template is stored.",
     "Only positive covariance missing from the v3 simulator is modeled.",
     "Validation is not used for selection and is labeled development validation.",
-    "The previously inspected MAIN test split is not reused."
+    "The previously inspected MAIN test split is not reused.",
+    "Spatial claims are conditional on the explicit MAIN channel-mapping assumption."
   ]
 }

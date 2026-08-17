@@ -19,6 +19,10 @@ Bernoulli 0/1 qubit errors
 
 最終profileは `profiles/google_general_spatial_v3.json`。
 
+このprofileは、27個のMAIN測定channelのうちzero-based channel 26を座標不明の追加channelとして
+除外する仮定に依存する。追加channelのidentityは公開資料に明記されていないため、この対応は
+`--excluded-main-channel`で変更可能にしている。
+
 ## 何を追加したか
 
 ### 1. Common-mode spatial response
@@ -62,18 +66,18 @@ log sensitivity(x,y)
 
 | 空間指標（低いほど良い） | v2 | v3 | 改善率 |
 |---|---:|---:|---:|
-| map energy distance | 1.6045 | 1.3274 | 17.3% |
-| pairwise energy distance | 0.5446 | 0.2851 | 47.7% |
-| mean map RMSE | 0.009737 | 0.009008 | 7.5% |
-| radius W1 distance (mm) | 0.2288 | 0.1129 | 50.7% |
-| anisotropy W1 distance | 0.1539 | 0.0851 | 44.7% |
+| map energy distance | 1.6156 | 1.3275 | 17.8% |
+| pairwise energy distance | 0.5167 | 0.2479 | 52.0% |
+| mean map RMSE | 0.009794 | 0.009035 | 7.7% |
+| radius W1 distance (mm) | 0.2315 | 0.1128 | 51.3% |
+| anisotropy W1 distance | 0.1549 | 0.0833 | 46.2% |
 
 従来と同じnearest-simulation指標も補助的に確認した。
 
 | 指標 | v2 | v3 | 結果 |
 |---|---:|---:|---:|
-| map nearest RMSE | 0.023236 | 0.023034 | 0.9%改善 |
-| pairwise nearest RMSE | 0.000372 | 0.000360 | 3.2%改善 |
+| map nearest RMSE | 0.023321 | 0.023147 | 0.7%改善 |
+| pairwise nearest RMSE | 0.000372 | 0.000364 | 2.2%改善 |
 | map 95% coverage | 100% | 100% | 維持 |
 | pairwise 95% coverage | 100% | 100% | 維持 |
 
@@ -82,7 +86,7 @@ log sensitivity(x,y)
 
 ## 時間モデルへの影響
 
-共通区間 -20--10 msのpopulation mean temporal RMSEは、v2の0.08985からv3の0.08944となった。
+共通区間 -20--10 msのpopulation mean temporal RMSEは、v2の0.08992からv3の0.08952となった。
 実質的に維持され、少なくともこのvalidation sanity checkでは空間改善による時間精度の悪化はない。
 
 ## 何が改善し、何がまだ難しいか

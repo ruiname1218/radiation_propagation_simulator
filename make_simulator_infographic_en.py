@@ -547,6 +547,7 @@ def main():
     svg = OUT / "simulator_infographic_en_detailed.svg"
     fig.savefig(png, dpi=190, facecolor=BG, bbox_inches="tight")
     fig.savefig(svg, facecolor=BG, bbox_inches="tight")
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
     plt.close(fig)
     print(png)
     print(svg)
