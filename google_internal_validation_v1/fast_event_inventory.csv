@@ -1,0 +1,4 @@
+file,candidate,peak_cycle,peak_time_s,smoothed_error_count,prominence,detection_threshold,recording_duration_s
+FAST_DATASET_0.csv,0,834843,2.504529,16.36,13.85,4.513295999999996,3.0
+FAST_DATASET_1.csv,0,547909,1.643727,15.95,13.469999999999999,4.563295999999996,3.0
+FAST_DATASET_2.csv,0,32502,0.097506,14.22,11.59,5.3549440000000015,0.3

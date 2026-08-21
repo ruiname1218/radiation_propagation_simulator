@@ -12,8 +12,9 @@ Google公開データの91個のMAIN記録（合計5,460秒）から、matched-f
 | MAIN strong-event bank | 315 | 100 us | 時間shape、strength、decay |
 | 合計 | 318 | 混在 | 用途別に分離して使用 |
 
-MAINには27個の測定bitがありますが、公開座標は26個分だけです。そのため、27 channelを
-勝手に26座標へ対応付けず、空間・epicenter・wavefront speed評価から除外しています。
+MAINには27個の測定bitがありますが、公開座標は26個分だけです。この時間評価では空間・epicenter・
+wavefront speedを対象外にしています。後続の空間評価はzero-based channel 26を追加channelとして
+除外する明示的な仮定に条件付けており、`--excluded-main-channel`で別の除外候補も検査できます。
 
 ## 現在のシミュレータに対する未調整評価
 
@@ -37,11 +38,11 @@ decay速度、event-to-event variabilityが不足しています。
 ## 階層モデルによる改善結果
 
 このgroup splitとcalibration-only推定を実装しました。同数256 simulationsによる最終testでは、
-raw coverageが2/53から53/53、正規化shape coverageが2/53から51/53へ改善しました。正規化
-shape nearest RMSEは14.6%改善しましたが、raw nearest RMSEは4.4%悪化しました。
+raw coverageと正規化shape coverageはいずれも2/53から53/53へ改善しました。正規化shape
+nearest RMSEは13.8%改善しましたが、raw nearest RMSEは7.6%悪化しました。
 
-baselineのWasserstein距離は0.1115から0.0080、decay tauは9.03から6.16へ改善しました。
-一方、peak距離は0.0556から0.0724へ悪化しています。詳細は
+baselineのWasserstein距離は0.1115から0.0131へ改善しました。一方、peak距離は0.0556から
+0.0819、decay tau距離は9.03から10.61へ悪化しています。詳細は
 `MAIN_HIERARCHICAL_RESULT_JA.md` を参照してください。
 
 ## 今後の正しい使い方

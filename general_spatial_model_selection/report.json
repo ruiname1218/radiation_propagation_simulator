@@ -1,0 +1,143 @@
+{
+  "selection_data": "MAIN calibration only",
+  "test_events_used_or_evaluated": false,
+  "candidate_count": 9,
+  "simulation_seeds": 3,
+  "simulated_events_per_seed": 256,
+  "selected_candidate": "unified_observation",
+  "one_se_threshold": 1.9083191245749374,
+  "calibration_cv": [
+    {
+      "candidate": "broad_beta",
+      "complexity": 1,
+      "mean_score": 2.284801923444782,
+      "score_se": 0.015499876799967612,
+      "mean_map_rmse": 0.023047516491776006,
+      "mean_pairwise_rmse": 0.00045840432471242604,
+      "mean_map_coverage": 0.6267164863377956,
+      "mean_pairwise_coverage": 0.7234041404323818,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "core_halo",
+      "complexity": 1,
+      "mean_score": 2.355045694619873,
+      "score_se": 0.028976247427915162,
+      "mean_map_rmse": 0.022918073680425418,
+      "mean_pairwise_rmse": 0.0004814053617389365,
+      "mean_map_coverage": 0.607949548668419,
+      "mean_pairwise_coverage": 0.6902219980846425,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "core_halo_broad_beta",
+      "complexity": 2,
+      "mean_score": 2.3805962475010034,
+      "score_se": 0.024376110061393483,
+      "mean_map_rmse": 0.02295332775852868,
+      "mean_pairwise_rmse": 0.00048320327102030204,
+      "mean_map_coverage": 0.5930464372312896,
+      "mean_pairwise_coverage": 0.6660156488782933,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "core_halo_residual",
+      "complexity": 3,
+      "mean_score": 2.3115042718908687,
+      "score_se": 0.0201811295252476,
+      "mean_map_rmse": 0.022844782137395967,
+      "mean_pairwise_rmse": 0.0004734704811814301,
+      "mean_map_coverage": 0.6173939931128635,
+      "mean_pairwise_coverage": 0.7281660451942866,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "frozen_fast",
+      "complexity": 0,
+      "mean_score": 2.2581046620616583,
+      "score_se": 0.00721936842934579,
+      "mean_map_rmse": 0.022883779155034444,
+      "mean_pairwise_rmse": 0.000457016396143209,
+      "mean_map_coverage": 0.6409170283432157,
+      "mean_pairwise_coverage": 0.7428736475334679,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "unified_broad_beta",
+      "complexity": 2,
+      "mean_score": 1.9010394974270715,
+      "score_se": 0.011436589791468497,
+      "mean_map_rmse": 0.023435375275008916,
+      "mean_pairwise_rmse": 0.00040045367323334033,
+      "mean_map_coverage": 0.9949999999999999,
+      "mean_pairwise_coverage": 0.9901219512195123,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "unified_core_halo",
+      "complexity": 2,
+      "mean_score": 1.919935512580567,
+      "score_se": 0.01463334018050653,
+      "mean_map_rmse": 0.023635376727095862,
+      "mean_pairwise_rmse": 0.00040501850126029216,
+      "mean_map_coverage": 0.9949999999999999,
+      "mean_pairwise_coverage": 0.9853600464576073,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "unified_observation",
+      "complexity": 1,
+      "mean_score": 1.9005430222163189,
+      "score_se": 0.0077761023586183945,
+      "mean_map_rmse": 0.02343354728727455,
+      "mean_pairwise_rmse": 0.00040022518501677185,
+      "mean_map_coverage": 0.9949999999999999,
+      "mean_pairwise_coverage": 0.9901219512195123,
+      "selected_by_one_se_rule": true
+    },
+    {
+      "candidate": "unified_residual",
+      "complexity": 2,
+      "mean_score": 1.9191743733724116,
+      "score_se": 0.00824261939668475,
+      "mean_map_rmse": 0.023515753473693994,
+      "mean_pairwise_rmse": 0.00040728721297103994,
+      "mean_map_coverage": 0.9949999999999999,
+      "mean_pairwise_coverage": 0.9901219512195123,
+      "selected_by_one_se_rule": false
+    }
+  ],
+  "validation_used_for_candidate_selection": false,
+  "validation_is_a_blind_final_test": false,
+  "validation": [
+    {
+      "candidate": "frozen_fast",
+      "map_shape_nearest_rmse": 0.023395560681780964,
+      "map_shape_coverage": 0.6785714285714286,
+      "map_shape_median_percentile": 88.8816644993498,
+      "pairwise_structure_nearest_rmse": 0.0004502083672933667,
+      "pairwise_structure_coverage": 0.75,
+      "pairwise_structure_median_percentile": 77.89336801040312
+    },
+    {
+      "candidate": "unified_observation",
+      "map_shape_nearest_rmse": 0.02363151086966288,
+      "map_shape_coverage": 1.0,
+      "map_shape_median_percentile": 55.33159947984396,
+      "pairwise_structure_nearest_rmse": 0.0004040663086043215,
+      "pairwise_structure_coverage": 1.0,
+      "pairwise_structure_median_percentile": 47.724317295188555
+    }
+  ],
+  "main_channel_mapping_assumption": {
+    "excluded_zero_based_channel": 26,
+    "status": "assumption; the public release does not identify the extra channel"
+  },
+  "generality_guards": [
+    "No per-qubit MAIN correction or event template is stored.",
+    "The selected model adds only run/event observation hierarchy; broad-beta, core-halo, and wider-residual candidates were rejected.",
+    "Source recordings, not event windows, define calibration folds.",
+    "The simplest model within one standard error of the best CV score is selected.",
+    "The previously inspected MAIN test split is not used for selection or evaluation."
+  ]
+}

@@ -131,8 +131,14 @@ def main() -> None:
         "warning": "Coverage and nearest RMSE must be interpreted together; broad distributions can improve coverage without reducing RMSE.",
     }
     (output / "comparison_report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(summary.to_string(index=False))
-    print("\nScalar comparison:\n", scalar_summary.to_string(index=False))
+    summary_text = (
+        summary.to_string(index=False)
+        + "\n\nScalar comparison:\n"
+        + scalar_summary.to_string(index=False)
+        + "\n"
+    )
+    (output / "comparison_stdout.txt").write_text(summary_text)
+    print(summary_text, end="")
 
 
 if __name__ == "__main__":

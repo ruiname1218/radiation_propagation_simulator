@@ -7,10 +7,10 @@
       "model": "hierarchical_main_profile",
       "feature_group": "normalized_shape",
       "real_events": 53,
-      "inside_95pct": 51,
-      "mean_nearest_rmse": 0.14787099394978573,
-      "median_outlier_percentile": 66.53696498054475,
-      "inside_95pct_fraction": 0.9622641509433962
+      "inside_95pct": 53,
+      "mean_nearest_rmse": 0.14919955738188548,
+      "median_outlier_percentile": 61.08949416342413,
+      "inside_95pct_fraction": 1.0
     },
     {
       "split": "test",
@@ -18,8 +18,8 @@
       "feature_group": "raw",
       "real_events": 53,
       "inside_95pct": 53,
-      "mean_nearest_rmse": 0.03692451683810846,
-      "median_outlier_percentile": 33.85214007782101,
+      "mean_nearest_rmse": 0.03805578654620324,
+      "median_outlier_percentile": 21.40077821011673,
       "inside_95pct_fraction": 1.0
     },
     {

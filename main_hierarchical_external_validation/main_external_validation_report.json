@@ -3,12 +3,12 @@
   "real_event_count": 315,
   "simulated_event_count": 1024,
   "outside_95pct": {
-    "normalized_shape": 9,
-    "raw": 15
+    "normalized_shape": 6,
+    "raw": 3
   },
   "inside_95pct": {
-    "normalized_shape": 306,
-    "raw": 300
+    "normalized_shape": 309,
+    "raw": 312
   },
   "limits": [
     "MAIN sampling is 100 us, so this audit cannot validate wavefront speed.",

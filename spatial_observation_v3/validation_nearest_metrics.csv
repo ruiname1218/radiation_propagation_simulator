@@ -1,0 +1,5 @@
+model,feature,nearest_rmse,coverage_95,median_percentile
+v2_frozen,map_shape,0.023320860204115185,1.0,52.895250487963565
+v2_frozen,pairwise_structure,0.0003720319506640038,1.0,45.54326610279766
+common_mode_mid_smooth_device,map_shape,0.023147018563424233,1.0,56.92908262849707
+common_mode_mid_smooth_device,pairwise_structure,0.00036389482562926203,1.0,54.033832140533505

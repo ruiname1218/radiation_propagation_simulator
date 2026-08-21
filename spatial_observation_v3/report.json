@@ -1,0 +1,103 @@
+{
+  "selected_candidate": "common_mode_mid_smooth_device",
+  "profile": "profiles/google_general_spatial_v3.json",
+  "test_split_evaluated": false,
+  "main_channel_mapping_assumption": {
+    "excluded_zero_based_channel": 26,
+    "status": "assumed from public column order; extra channel unidentified"
+  },
+  "calibration_cv": [
+    {
+      "candidate": "common_mode_high_smooth_device",
+      "complexity": 2,
+      "mean_score": 0.8326118581704472,
+      "score_se": 0.07559908112487296,
+      "mean_map_energy": 1.3400993425578307,
+      "mean_pairwise_energy": 0.35224088378395224,
+      "mean_map_rmse": 0.00844113513435885,
+      "mean_radius_w1_mm": 0.03849054105507667,
+      "mean_anisotropy_w1": 0.11616431759937096,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "common_mode_low_smooth_device",
+      "complexity": 2,
+      "mean_score": 0.8080515942916101,
+      "score_se": 0.021610722005829884,
+      "mean_map_energy": 1.3661866873511634,
+      "mean_pairwise_energy": 0.47342328515688886,
+      "mean_map_rmse": 0.00839412293163406,
+      "mean_radius_w1_mm": 0.0601485833127968,
+      "mean_anisotropy_w1": 0.0863535949276342,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "common_mode_mid_smooth_device",
+      "complexity": 2,
+      "mean_score": 0.7903521586554609,
+      "score_se": 0.05153660515420789,
+      "mean_map_energy": 1.338925657047581,
+      "mean_pairwise_energy": 0.38106068877262567,
+      "mean_map_rmse": 0.008395611304382551,
+      "mean_radius_w1_mm": 0.040746829247220485,
+      "mean_anisotropy_w1": 0.09944464706935074,
+      "selected_by_one_se_rule": true
+    },
+    {
+      "candidate": "smooth_device",
+      "complexity": 1,
+      "mean_score": 0.9320583340815265,
+      "score_se": 0.005038778600733244,
+      "mean_map_energy": 1.436082753525919,
+      "mean_pairwise_energy": 0.6340284038555344,
+      "mean_map_rmse": 0.00847482605910593,
+      "mean_radius_w1_mm": 0.10056311608665702,
+      "mean_anisotropy_w1": 0.08907336043298936,
+      "selected_by_one_se_rule": false
+    },
+    {
+      "candidate": "v2_frozen",
+      "complexity": 0,
+      "mean_score": 1.0,
+      "score_se": 0.0,
+      "mean_map_energy": 1.6793893555558186,
+      "mean_pairwise_energy": 0.604923042944266,
+      "mean_map_rmse": 0.009361633332273616,
+      "mean_radius_w1_mm": 0.13833259098089173,
+      "mean_anisotropy_w1": 0.07971460161248162,
+      "selected_by_one_se_rule": false
+    }
+  ],
+  "final_smooth_coefficients": [
+    0.03690518187754906,
+    0.020500206254745138,
+    -0.016859379549434964,
+    0.09840421146277009,
+    0.051915831988142744
+  ],
+  "validation": [
+    {
+      "candidate": "v2_frozen",
+      "map_energy": 1.6155578927942518,
+      "pairwise_energy": 0.5167273449566316,
+      "mean_map_rmse": 0.009793867476552495,
+      "radius_w1_mm": 0.2315351271980585,
+      "anisotropy_w1": 0.15486142385895918
+    },
+    {
+      "candidate": "common_mode_mid_smooth_device",
+      "map_energy": 1.327530970140261,
+      "pairwise_energy": 0.2478859141819516,
+      "mean_map_rmse": 0.009034710719439674,
+      "radius_w1_mm": 0.11276998150585497,
+      "anisotropy_w1": 0.08326149643431344
+    }
+  ],
+  "interpretation": [
+    "Distribution-level energy distance and descriptor distances are primary; nearest-simulation matching is not used for selection.",
+    "The FAST latent wavefront, speed, source, lambda, and beta priors remain frozen.",
+    "The device field has five smooth coefficients, not one correction per qubit.",
+    "Validation is a development check and is not a new blind final test.",
+    "Spatial claims are conditional on the explicit MAIN channel-mapping assumption."
+  ]
+}

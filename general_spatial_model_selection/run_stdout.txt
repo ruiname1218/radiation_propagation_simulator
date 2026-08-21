@@ -1,0 +1,17 @@
+           candidate  complexity  mean_score  score_se  mean_map_rmse  mean_pairwise_rmse  mean_map_coverage  mean_pairwise_coverage  selected_by_one_se_rule
+          broad_beta           1    2.271238  0.014420       0.022982            0.000456           0.626716                0.737293                    False
+           core_halo           1    2.363103  0.029955       0.022862            0.000483           0.603188                0.680344                    False
+core_halo_broad_beta           2    2.367869  0.022338       0.022948            0.000475           0.597808                0.651260                    False
+  core_halo_residual           3    2.310449  0.023765       0.022831            0.000474           0.621838                0.728166                    False
+         frozen_fast           0    2.265556  0.006288       0.022862            0.000457           0.636039                0.732849                    False
+  unified_broad_beta           2    1.888447  0.014680       0.023233            0.000399           1.000000                0.990122                    False
+   unified_core_halo           2    1.907607  0.025652       0.023186            0.000408           0.995000                0.990122                    False
+ unified_observation           1    1.889214  0.011574       0.023323            0.000397           0.995000                0.990122                     True
+    unified_residual           2    1.899619  0.013440       0.023130            0.000406           1.000000                0.990122                    False
+
+Selected: unified_observation
+
+Validation comparison:
+           candidate  map_shape_nearest_rmse  map_shape_coverage  map_shape_median_percentile  pairwise_structure_nearest_rmse  pairwise_structure_coverage  pairwise_structure_median_percentile
+        frozen_fast                0.023338            0.678571                    89.141743                         0.000451                         0.75                             77.633290
+unified_observation                0.023456            1.000000                    55.786736                         0.000403                         1.00                             47.529259

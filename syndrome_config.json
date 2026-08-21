@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "backend": "graph_repetition_proxy",
+  "graph_maximum_edge_mm": 1.01,
+  "require_css_commutation": true,
+  "data_error_model": "pauli_frame",
+  "fault_probability_model": {
+    "baseline_probability": 0.001,
+    "radiation_excess_scale": 0.05,
+    "maximum_probability": 0.25
+  },
+  "pauli_probabilities": {
+    "x": 1.0,
+    "y": 0.0,
+    "z": 0.0
+  },
+  "measurement_error_probability": 0.001,
+  "measurement_error_radiation_scale": 0.0,
+  "seed": 20260818
+}

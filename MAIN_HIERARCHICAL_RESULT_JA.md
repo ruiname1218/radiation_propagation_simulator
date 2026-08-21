@@ -36,9 +36,9 @@ nearest RMSEはわずかに悪化し、testのpeak中央値にもずれが残り
 | 指標 | 旧FAST profile | 階層MAIN profile |
 |---|---:|---:|
 | raw時間波形の95% coverage | 2/53（3.8%） | 53/53（100%） |
-| 正規化shapeの95% coverage | 2/53（3.8%） | 51/53（96.2%） |
-| raw nearest RMSE | 0.0354 | 0.0369（4.4%悪化） |
-| 正規化shape nearest RMSE | 0.1732 | 0.1479（14.6%改善） |
+| 正規化shapeの95% coverage | 2/53（3.8%） | 53/53（100%） |
+| raw nearest RMSE | 0.0354 | 0.0381（7.6%悪化） |
+| 正規化shape nearest RMSE | 0.1732 | 0.1492（13.8%改善） |
 
 coverageだけを広げることでも95%範囲内にはできるため、RMSEを併記しています。raw RMSEは旧版が
 平均curveへ偶然近かったため少し悪化しましたが、正規化shapeでは改善しています。
@@ -47,20 +47,20 @@ coverageだけを広げることでも95%範囲内にはできるため、RMSE�
 
 | 指標 | 実中央値 | 旧simulation中央値 | 新simulation中央値 | Wasserstein距離 旧→新 |
 |---|---:|---:|---:|---:|
-| baseline error fraction | 0.223 | 0.120 | 0.231 | 0.1115 → 0.0080 |
-| 0--5 ms peak fraction | 0.444 | 0.510 | 0.565 | 0.0556 → 0.0724 |
-| decay tau (0--40 ms fit) | 17.59 ms | 25.46 ms | 15.39 ms | 9.03 → 6.16 |
+| baseline error fraction | 0.223 | 0.120 | 0.237 | 0.1115 → 0.0131 |
+| 0--5 ms peak fraction | 0.444 | 0.510 | 0.587 | 0.0556 → 0.0819 |
+| decay tau (0--40 ms fit) | 17.59 ms | 25.46 ms | 15.65 ms | 9.03 → 10.61 |
 
-baseline分布は大幅改善、decay分布も改善しました。testのpeak分布はcalibration/validationより弱い
-イベントが多く、新モデルでは距離が悪化しました。ただしpeakのsimulation 5--95%範囲には
-旧版71.7%に対し新モデル90.6%が入りました。
+baseline分布は大幅改善しました。testのpeak分布はcalibration/validationより弱いイベントが多く、
+peak距離とdecay距離はともに悪化しました。ただしpeakのsimulation 5--95%範囲には旧版71.7%に
+対し新モデル90.6%が入りました。peak正規化は最終確率curve全体に対して行う修正後の結果です。
 
 ## 判定
 
 - MAINのrun間・event間の多様性: 改善
 - baseline generalization: 合格
 - normalized temporal shape: 暫定合格
-- decay distribution: 改善したが継続課題
+- decay distribution: coverageは広いがdistanceは悪化、継続課題
 - peak distribution: coverage改善、中心位置は未改善
 - spatial shape・wavefront・speed: このMAIN評価の対象外
 
