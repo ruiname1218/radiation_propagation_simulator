@@ -1,0 +1,47 @@
+{
+  "base_profile": "google_general_spatial_v5.json",
+  "profile_name": "google_general_spatial_v5_qp_ode",
+  "temporal_model": {
+    "backend": "qp_ode",
+    "qp_ode": {
+      "trapping_rate_per_us": [
+        0.035,
+        0.065
+      ],
+      "recombination_rate_per_us": [
+        10.0,
+        100.0
+      ],
+      "generation_scale_per_us": [
+        1e-08,
+        2e-06
+      ],
+      "baseline_t1_us": [
+        10.0,
+        50.0
+      ],
+      "measurement_exposure_us": [
+        0.2,
+        2.0
+      ],
+      "al_gap_uev": 191.0,
+      "qubit_frequency_ghz": [
+        4.0,
+        5.0
+      ],
+      "maximum_radiation_probability": 0.999
+    }
+  },
+  "output": {
+    "save_probabilities": true,
+    "save_physics_diagnostics": true
+  },
+  "qp_model_provenance": {
+    "equation": "dx_qp/dt = -r*x_qp^2 - s*x_qp + g(t)",
+    "physical_reference": "Yelton et al., arXiv:2402.15471",
+    "spatial_and_population_base": "profiles/google_general_spatial_v5.json",
+    "google_qp_parameter_calibration": false,
+    "held_out_model_selection": false,
+    "status": "experimental optional backend; not a replacement for the validated empirical backend"
+  }
+}

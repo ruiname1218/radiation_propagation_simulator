@@ -28,6 +28,12 @@ def main() -> None:
     parser.add_argument("--features", default="real_event_bank/main_temporal_features.csv")
     parser.add_argument("--legacy", default="simulation_enhanced_v2/simulated_events.npz")
     parser.add_argument("--enhanced", default="simulation_main_hierarchical/simulated_events.npz")
+    parser.add_argument("--legacy-label", default="legacy_fast_profile")
+    parser.add_argument("--enhanced-label", default="hierarchical_main_profile")
+    parser.add_argument(
+        "--evaluation-label",
+        default="dataset-grouped final test; same simulation count per model",
+    )
     parser.add_argument("--simulated-events", type=int, default=256)
     parser.add_argument("--output", default="main_model_comparison")
     args = parser.parse_args()
@@ -37,8 +43,8 @@ def main() -> None:
     real = load_features(Path(args.real))
     metadata = pd.read_csv(args.features)
     models = {
-        "legacy_fast_profile": load_features(Path(args.legacy), args.simulated_events),
-        "hierarchical_main_profile": load_features(Path(args.enhanced), args.simulated_events),
+        args.legacy_label: load_features(Path(args.legacy), args.simulated_events),
+        args.enhanced_label: load_features(Path(args.enhanced), args.simulated_events),
     }
     fidelity_rows = []
     for split in ("calibration", "validation", "test"):
@@ -124,7 +130,9 @@ def main() -> None:
 
     test_summary = summary[summary.split == "test"]
     report = {
-        "evaluation": "dataset-grouped final test; same 256 simulations per model",
+        "evaluation": args.evaluation_label,
+        "simulated_events_per_model": args.simulated_events,
+        "models": list(models),
         "test_real_events": int(test_summary.real_events.iloc[0]),
         "test_results": test_summary.to_dict(orient="records"),
         "test_was_used_for_calibration": False,

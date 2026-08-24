@@ -1,12 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "backend": "graph_repetition_proxy",
   "graph_maximum_edge_mm": 1.01,
   "require_css_commutation": true,
   "data_error_model": "pauli_frame",
+  "qec_round_duration_ms": 0.1,
   "fault_probability_model": {
-    "baseline_probability": 0.001,
-    "radiation_excess_scale": 0.05,
+    "baseline_rate_per_ms": 0.010005003335835342,
+    "radiation_excess_rate_per_ms": 0.5129329438755058,
     "maximum_probability": 0.25
   },
   "pauli_probabilities": {
@@ -14,7 +15,12 @@
     "y": 0.0,
     "z": 0.0
   },
-  "measurement_error_probability": 0.001,
-  "measurement_error_radiation_scale": 0.0,
+  "measurement_error_rate_per_ms": 0.010005003335835342,
+  "measurement_error_radiation_rate_per_ms": 0.0,
+  "allow_static_response_baseline": false,
+  "include_final_boundary": true,
+  "output": {
+    "include_intermediate_arrays": false
+  },
   "seed": 20260818
 }

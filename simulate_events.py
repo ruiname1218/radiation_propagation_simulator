@@ -19,6 +19,10 @@ from scipy.special import expit
 from analyze_fast import COORDS
 
 
+ELECTRON_VOLT_J = 1.602176634e-19
+HBAR_J_S = 1.054571817e-34
+
+
 def _bounds(value) -> tuple[float, float]:
     """Return the numeric lower and upper bounds of a scalar/range setting."""
     values = np.asarray(value if isinstance(value, list) else [value], dtype=float)
@@ -135,6 +139,51 @@ def validate_config(config: dict, coords: np.ndarray = COORDS) -> None:
                 "source_count_probabilities must match source_count_choices and sum to 1"
             )
 
+    temporal_model = config.get("temporal_model", {})
+    temporal_backend = temporal_model.get("backend", "empirical")
+    if temporal_backend not in {"empirical", "qp_ode"}:
+        raise ValueError("temporal_model.backend must be 'empirical' or 'qp_ode'")
+    if temporal_backend == "qp_ode":
+        qp = temporal_model.get("qp_ode", {})
+        required_positive = (
+            "trapping_rate_per_us",
+            "generation_scale_per_us",
+            "baseline_t1_us",
+            "measurement_exposure_us",
+            "al_gap_uev",
+            "qubit_frequency_ghz",
+        )
+        for key in required_positive:
+            if key not in qp:
+                raise ValueError(f"temporal_model.qp_ode.{key} is required")
+            lower, _ = _bounds(qp[key])
+            if lower <= 0:
+                raise ValueError(
+                    f"temporal_model.qp_ode.{key} must be strictly positive"
+                )
+        if "recombination_rate_per_us" not in qp:
+            raise ValueError(
+                "temporal_model.qp_ode.recombination_rate_per_us is required"
+            )
+        recombination_lower, _ = _bounds(qp["recombination_rate_per_us"])
+        if recombination_lower < 0:
+            raise ValueError(
+                "temporal_model.qp_ode.recombination_rate_per_us must be non-negative"
+            )
+        maximum_radiation_probability = qp.get(
+            "maximum_radiation_probability", 0.999
+        )
+        lower, upper = _bounds(maximum_radiation_probability)
+        if lower <= 0 or upper > 1:
+            raise ValueError(
+                "temporal_model.qp_ode.maximum_radiation_probability must lie in (0, 1]"
+            )
+    if config.get("output", {}).get("save_physics_diagnostics", False):
+        if temporal_backend != "qp_ode":
+            raise ValueError(
+                "output.save_physics_diagnostics requires temporal_model.backend='qp_ode'"
+            )
+
 
 def draw(rng: np.random.Generator, value):
     if isinstance(value, list):
@@ -154,6 +203,21 @@ def deep_merge(base: dict, override: dict) -> dict:
     return merged
 
 
+def _load_profile(profile_path: Path, seen: set[Path] | None = None) -> dict:
+    """Load a profile with optional single/multi-level base_profile inheritance."""
+    resolved = profile_path.resolve()
+    seen = set() if seen is None else set(seen)
+    if resolved in seen:
+        raise ValueError(f"cyclic profile inheritance at {profile_path}")
+    seen.add(resolved)
+    profile = json.loads(profile_path.read_text())
+    base_name = profile.pop("base_profile", None)
+    if base_name is None:
+        return profile
+    base = _load_profile(profile_path.parent / base_name, seen)
+    return deep_merge(base, profile)
+
+
 def load_config(config_path: Path, profile_path: Path | None = None) -> dict:
     config = json.loads(config_path.read_text())
     embedded = config.get("device_profile")
@@ -161,9 +225,102 @@ def load_config(config_path: Path, profile_path: Path | None = None) -> dict:
     if selected is None and embedded:
         selected = config_path.parent / embedded
     if selected is not None:
-        config = deep_merge(config, json.loads(selected.read_text()))
+        config = deep_merge(config, _load_profile(selected))
         config["resolved_device_profile"] = str(selected)
     return config
+
+
+def qp_relaxation_coefficient_per_us(
+    al_gap_uev: float, qubit_frequency_ghz: float
+) -> float:
+    """Return Delta_Gamma1 / x_qp in inverse microseconds.
+
+    This is the quasiparticle-induced transmon relaxation relation used by
+    Yelton et al. (arXiv:2402.15471), with SI inputs converted at the boundary.
+    """
+    delta_joule = float(al_gap_uev) * 1e-6 * ELECTRON_VOLT_J
+    omega_per_s = 2 * np.pi * float(qubit_frequency_ghz) * 1e9
+    coefficient_per_s = np.sqrt(2 * omega_per_s * delta_joule / HBAR_J_S) / np.pi
+    return float(coefficient_per_s * 1e-6)
+
+
+def _qp_exact_step(
+    current: np.ndarray,
+    generation_rate_per_us: np.ndarray,
+    dt_us: float,
+    trapping_rate_per_us: float,
+    recombination_rate_per_us: float,
+) -> np.ndarray:
+    """Advance dx/dt = g - s*x - r*x^2 for constant g without Euler instability."""
+    current = np.asarray(current, dtype=float)
+    generation = np.maximum(np.asarray(generation_rate_per_us, dtype=float), 0.0)
+    if dt_us <= 0:
+        return current.copy()
+    s = float(trapping_rate_per_us)
+    r = float(recombination_rate_per_us)
+    if r == 0:
+        equilibrium = generation / s
+        return np.maximum(
+            equilibrium + (current - equilibrium) * np.exp(-s * dt_us), 0.0
+        )
+
+    discriminant = np.sqrt(s * s + 4 * r * generation)
+    positive_root = (discriminant - s) / (2 * r)
+    negative_root = -(discriminant + s) / (2 * r)
+    ratio = (current - positive_root) / (current - negative_root)
+    ratio *= np.exp(-discriminant * dt_us)
+    denominator = 1 - ratio
+    advanced = np.divide(
+        positive_root - ratio * negative_root,
+        denominator,
+        out=np.zeros_like(current),
+        where=np.abs(denominator) > np.finfo(float).eps,
+    )
+    return np.maximum(advanced, 0.0)
+
+
+def solve_qp_dynamics(
+    time_ms: np.ndarray,
+    generation_rate_per_us: np.ndarray,
+    trapping_rate_per_us: float,
+    recombination_rate_per_us: float,
+) -> np.ndarray:
+    """Solve independent local QP-density ODEs for arrays shaped (time, qubit)."""
+    time_ms = np.asarray(time_ms, dtype=float)
+    generation = np.asarray(generation_rate_per_us, dtype=float)
+    if generation.ndim != 2 or generation.shape[0] != len(time_ms):
+        raise ValueError("generation rate must have shape (time, qubit)")
+    if len(time_ms) == 0 or not np.isfinite(time_ms).all():
+        raise ValueError("time_ms must be a non-empty finite array")
+    if len(time_ms) > 1 and np.any(np.diff(time_ms) <= 0):
+        raise ValueError("time_ms must be strictly increasing")
+    if not np.isfinite(generation).all() or np.any(generation < 0):
+        raise ValueError("generation rate must be finite and non-negative")
+    if trapping_rate_per_us <= 0 or recombination_rate_per_us < 0:
+        raise ValueError("QP trapping must be positive and recombination non-negative")
+
+    density = np.zeros_like(generation, dtype=float)
+    for index in range(1, len(time_ms)):
+        interval_start = time_ms[index - 1]
+        interval_end = time_ms[index]
+        if interval_end <= 0:
+            continue
+        active_start = max(interval_start, 0.0)
+        dt_us = (interval_end - active_start) * 1000.0
+        if interval_start < 0:
+            interval_generation = 0.5 * generation[index]
+        else:
+            interval_generation = 0.5 * (
+                generation[index - 1] + generation[index]
+            )
+        density[index] = _qp_exact_step(
+            density[index - 1],
+            interval_generation,
+            dt_us,
+            trapping_rate_per_us,
+            recombination_rate_per_us,
+        )
+    return density
 
 
 def spatial_covariance(coords: np.ndarray, log_sd: float, correlation_length: float) -> np.ndarray:
@@ -300,7 +457,12 @@ def elliptical_distance(
     return np.sqrt((major / np.sqrt(axis_ratio)) ** 2 + (minor * np.sqrt(axis_ratio)) ** 2)
 
 
-def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
+def sample_parameters(
+    rng: np.random.Generator,
+    config: dict,
+    *,
+    physics_rng: np.random.Generator | None = None,
+) -> dict:
     row, column, region = sample_epicenter(rng, config["epicenter"])
     geometry = draw(rng, config["shape"]["geometry_choices"])
     propagation_law = draw(rng, config["propagation"]["law_choices"])
@@ -346,6 +508,8 @@ def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
         if "enabled_probability" in halo_config
         else bool(halo_config.get("enabled", False))
     )
+    temporal_config = config.get("temporal_model", {})
+    temporal_backend = temporal_config.get("backend", "empirical")
     parameters = {
         "epicenter_row": row,
         "epicenter_col": column,
@@ -395,8 +559,80 @@ def sample_parameters(rng: np.random.Generator, config: dict) -> dict:
         "decay_time_ms": draw(rng, config["strength"]["decay_time_ms"]),
         "baseline_total_errors": draw(rng, config["noise"]["baseline_total_errors"]),
         "baseline_drift_fraction": draw(rng, config["noise"]["baseline_drift_fraction"]),
+        "temporal_backend": temporal_backend,
     }
+    if temporal_backend == "qp_ode":
+        qp = temporal_config["qp_ode"]
+        qp_rng = rng if physics_rng is None else physics_rng
+        parameters.update(
+            {
+                "qp_trapping_rate_per_us": draw(
+                    qp_rng, qp["trapping_rate_per_us"]
+                ),
+                "qp_recombination_rate_per_us": draw(
+                    qp_rng, qp["recombination_rate_per_us"]
+                ),
+                "qp_generation_scale_per_us": draw(
+                    qp_rng, qp["generation_scale_per_us"]
+                ),
+                "qp_baseline_t1_us": draw(qp_rng, qp["baseline_t1_us"]),
+                "qp_measurement_exposure_us": draw(
+                    qp_rng, qp["measurement_exposure_us"]
+                ),
+                "qp_al_gap_uev": draw(qp_rng, qp["al_gap_uev"]),
+                "qp_qubit_frequency_ghz": draw(
+                    qp_rng, qp["qubit_frequency_ghz"]
+                ),
+                "qp_maximum_radiation_probability": draw(
+                    qp_rng, qp.get("maximum_radiation_probability", 0.999)
+                ),
+            }
+        )
     return parameters
+
+
+def qp_response_from_drive(
+    time_ms: np.ndarray,
+    drive: np.ndarray,
+    parameters: dict,
+    *,
+    drive_scale: float = 1.0,
+) -> tuple[np.ndarray, dict[str, np.ndarray | float]]:
+    """Convert a non-negative phonon/QP source proxy into a relaxation response."""
+    generation = (
+        np.maximum(np.asarray(drive, dtype=float), 0.0)
+        * float(parameters["qp_generation_scale_per_us"])
+        * float(drive_scale)
+    )
+    density = solve_qp_dynamics(
+        time_ms,
+        generation,
+        float(parameters["qp_trapping_rate_per_us"]),
+        float(parameters["qp_recombination_rate_per_us"]),
+    )
+    coefficient = qp_relaxation_coefficient_per_us(
+        float(parameters["qp_al_gap_uev"]),
+        float(parameters["qp_qubit_frequency_ghz"]),
+    )
+    delta_gamma1 = density * coefficient
+    baseline_rate = 1.0 / float(parameters["qp_baseline_t1_us"])
+    t1_us = 1.0 / (baseline_rate + delta_gamma1)
+    radiation_probability = -np.expm1(
+        -delta_gamma1 * float(parameters["qp_measurement_exposure_us"])
+    )
+    radiation_probability = np.clip(
+        radiation_probability,
+        0.0,
+        float(parameters["qp_maximum_radiation_probability"]),
+    )
+    return radiation_probability, {
+        "qp_generation_rate_per_us": generation.astype(np.float32),
+        "x_qp": density.astype(np.float32),
+        "delta_gamma1_per_us": delta_gamma1.astype(np.float32),
+        "t1_us": t1_us.astype(np.float32),
+        "qp_relaxation_coefficient_per_us": coefficient,
+        "qp_generation_event_scale": float(drive_scale),
+    }
 
 
 def event_probability(
@@ -407,7 +643,8 @@ def event_probability(
     residual: np.ndarray | None = None,
     arrival_jitter_ms: np.ndarray | None = None,
     coords: np.ndarray = COORDS,
-) -> np.ndarray:
+    return_diagnostics: bool = False,
+) -> np.ndarray | tuple[np.ndarray, dict[str, np.ndarray | float]]:
     positive_time = np.maximum(time_ms, 0)[:, None]
 
     peak = parameters["peak_time_ms"]
@@ -518,24 +755,35 @@ def event_probability(
         spatial_mean = spatial_response.mean(axis=1, keepdims=True)
         spatial_response = (1 - mixing) * spatial_response + mixing * spatial_mean
     residual_multiplier = 1.0 if residual is None else np.exp(residual)
-    unscaled_event = amplitude * spatial_response * sensitivity[None, :] * residual_multiplier
+    unscaled_drive = amplitude * spatial_response * sensitivity[None, :] * residual_multiplier
 
-    drift = parameters["baseline_drift_fraction"] * np.sin(
-        2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
+    drifting_baseline = drifting_baseline_probability(
+        time_ms, baseline, parameters["baseline_drift_fraction"]
     )
-    drifting_baseline = np.clip(baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95)
 
     target_peak = parameters.get("target_peak_error_fraction")
+    temporal_backend = parameters.get("temporal_backend", "empirical")
+
+    def disturbance_for_scale(
+        scale_factor: float,
+    ) -> tuple[np.ndarray, dict[str, np.ndarray | float]]:
+        if temporal_backend == "empirical":
+            return np.clip(unscaled_drive * scale_factor, 0, 0.999), {}
+        if temporal_backend == "qp_ode":
+            return qp_response_from_drive(
+                time_ms, unscaled_drive, parameters, drive_scale=scale_factor
+            )
+        raise ValueError(f"unsupported temporal backend: {temporal_backend!r}")
+
     event_scale = 1.0
     if target_peak is not None:
         early = (time_ms >= 0) & (time_ms < 5.0)
         if early.any():
-            early_event = unscaled_event[early]
             early_baseline = drifting_baseline[early]
 
             def peak_probability(scale_factor: float) -> float:
-                disturbance = np.clip(early_event * scale_factor, 0, 0.999)
-                combined = 1 - (1 - early_baseline) * (1 - disturbance)
+                disturbance, _ = disturbance_for_scale(scale_factor)
+                combined = 1 - (1 - early_baseline) * (1 - disturbance[early])
                 return float(combined.mean(axis=1).max())
 
             # Background drift can occasionally put the requested raw peak below
@@ -557,18 +805,66 @@ def event_probability(
                 else:
                     high = middle
             event_scale = (low + high) / 2
-    event = np.clip(unscaled_event * event_scale, 0, 0.999)
-    return 1 - (1 - drifting_baseline) * (1 - event)
+    event, diagnostics = disturbance_for_scale(event_scale)
+    probability = 1 - (1 - drifting_baseline) * (1 - event)
+    if return_diagnostics:
+        diagnostics = dict(diagnostics)
+        diagnostics["radiation_probability"] = event.astype(np.float32)
+        diagnostics["event_scale"] = float(event_scale)
+        return probability, diagnostics
+    return probability
 
 
-def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, pd.DataFrame, np.ndarray]:
+def drifting_baseline_probability(
+    time_ms: np.ndarray, baseline: np.ndarray, drift_fraction: float
+) -> np.ndarray:
+    """Return the time-dependent no-event response probability.
+
+    Keeping this component explicit prevents baseline drift from being mistaken for
+    radiation-induced response by downstream observation layers.
+    """
+    time_ms = np.asarray(time_ms, dtype=float)
+    baseline = np.asarray(baseline, dtype=float)
+    drift = float(drift_fraction) * np.sin(
+        2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
+    )
+    return np.clip(baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95)
+
+
+def simulate(
+    config: dict,
+    *,
+    include_baseline_probabilities: bool = False,
+    include_physics_arrays: bool = False,
+) -> tuple:
     validate_config(config)
     rng = np.random.default_rng(config["seed"])
+    physics_rng = np.random.default_rng(int(config["seed"]) ^ 0x51504F44)
     time_config = config["time"]
     time_ms = np.arange(time_config["start_ms"], time_config["end_ms"], time_config["dt_ms"])
     observations = np.empty((config["n_events"], len(time_ms), len(COORDS)), dtype=np.uint8)
     save_probability = bool(config["output"].get("save_probabilities", False))
     probabilities = np.empty(observations.shape, dtype=np.float16) if save_probability else None
+    baseline_probabilities = (
+        np.empty(observations.shape, dtype=np.float16)
+        if save_probability and include_baseline_probabilities
+        else None
+    )
+    temporal_backend = config.get("temporal_model", {}).get("backend", "empirical")
+    save_physics = bool(config["output"].get("save_physics_diagnostics", False))
+    physics_arrays: dict[str, np.ndarray] = {}
+    if save_physics:
+        physics_shape = observations.shape
+        physics_arrays = {
+            name: np.empty(physics_shape, dtype=np.float32)
+            for name in (
+                "qp_generation_rate_per_us",
+                "x_qp",
+                "delta_gamma1_per_us",
+                "t1_us",
+                "radiation_probability",
+            )
+        }
     baselines = np.empty((config["n_events"], len(COORDS)), dtype=np.float32)
     rows = []
 
@@ -602,7 +898,7 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
     events_left_in_run = 0
     run_baseline_logit = None
     for event in range(config["n_events"]):
-        parameters = sample_parameters(rng, config)
+        parameters = sample_parameters(rng, config, physics_rng=physics_rng)
         mixing_config = config.get("observation_spatial_mixing", {})
         parameters["global_spatial_mixing_fraction"] = (
             draw(rng, mixing_config.get("global_fraction", 0.0))
@@ -674,11 +970,8 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
         )
         if "target_peak_error_fraction" in parameters:
             sampled_target = float(parameters["target_peak_error_fraction"])
-            drift = parameters["baseline_drift_fraction"] * np.sin(
-                2 * np.pi * (time_ms - time_ms.min()) / max(np.ptp(time_ms), 1e-9)
-            )
-            drifting_baseline = np.clip(
-                baseline[None, :] * (1 + drift[:, None]), 1e-5, 0.95
+            drifting_baseline = drifting_baseline_probability(
+                time_ms, baseline, parameters["baseline_drift_fraction"]
             )
             early = (time_ms >= 0) & (time_ms < 5.0)
             baseline_peak = (
@@ -688,13 +981,39 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
             )
             parameters["sampled_target_peak_error_fraction"] = sampled_target
             parameters["target_peak_error_fraction"] = max(sampled_target, baseline_peak)
-        probability = event_probability(
+        probability_result = event_probability(
             time_ms,
             parameters,
             baseline,
             sensitivity,
             residual=residual,
             arrival_jitter_ms=arrival_jitter_ms,
+            return_diagnostics=temporal_backend == "qp_ode",
+        )
+        if temporal_backend == "qp_ode":
+            probability, physics = probability_result
+            parameters.update(
+                {
+                    "qp_peak_density": float(np.max(physics["x_qp"])),
+                    "qp_minimum_t1_us": float(np.min(physics["t1_us"])),
+                    "qp_peak_generation_rate_per_us": float(
+                        np.max(physics["qp_generation_rate_per_us"])
+                    ),
+                    "qp_relaxation_coefficient_per_us": float(
+                        physics["qp_relaxation_coefficient_per_us"]
+                    ),
+                    "qp_generation_event_scale": float(
+                        physics["qp_generation_event_scale"]
+                    ),
+                }
+            )
+            if save_physics:
+                for name, values in physics_arrays.items():
+                    values[event] = np.asarray(physics[name], dtype=np.float32)
+        else:
+            probability = probability_result
+        drifting_baseline = drifting_baseline_probability(
+            time_ms, baseline, parameters["baseline_drift_fraction"]
         )
         early = (time_ms >= 0) & (time_ms < 5.0)
         parameters["achieved_peak_error_fraction"] = (
@@ -702,11 +1021,13 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
         )
         missing = rng.random(len(COORDS)) < noise["missing_qubit_probability"]
         if missing.any():
-            probability[:, missing] = baseline[missing]
+            probability[:, missing] = drifting_baseline[:, missing]
         observations[event] = rng.binomial(1, probability).astype(np.uint8)
         baselines[event] = baseline
         if probabilities is not None:
             probabilities[event] = probability.astype(np.float16)
+            if baseline_probabilities is not None:
+                baseline_probabilities[event] = drifting_baseline.astype(np.float16)
         rows.append(
             {
                 "event": event,
@@ -719,7 +1040,18 @@ def simulate(config: dict) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, p
                 "missing_qubits": ";".join(map(str, np.flatnonzero(missing))),
             }
         )
-    return observations, probabilities, time_ms, pd.DataFrame(rows), baselines
+    result = (
+        observations,
+        probabilities,
+        time_ms,
+        pd.DataFrame(rows),
+        baselines,
+    )
+    if include_baseline_probabilities:
+        result = (*result, baseline_probabilities)
+    if include_physics_arrays:
+        result = (*result, physics_arrays)
+    return result
 
 
 def main() -> None:
@@ -742,14 +1074,40 @@ def main() -> None:
         config["n_events"] = args.n_events
     if args.seed is not None:
         config["seed"] = args.seed
+    syndrome_config = None
     if args.syndrome_config:
+        from generate_syndromes import validate_syndrome_config
+
+        syndrome_config = json.loads(Path(args.syndrome_config).read_text())
+        validate_syndrome_config(syndrome_config, len(COORDS))
         # The syndrome observation layer needs the latent response probabilities,
         # not only the already sampled RReCS measurement bits.
         config["output"]["save_probabilities"] = True
+        if (
+            syndrome_config.get("fault_probability_backend", "response_excess")
+            == "t1_pauli"
+        ):
+            if config.get("temporal_model", {}).get("backend") != "qp_ode":
+                raise ValueError(
+                    "the t1_pauli syndrome backend requires a qp_ode simulator profile"
+                )
+            config["output"]["save_physics_diagnostics"] = True
 
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    observations, probabilities, time_ms, parameters, baselines = simulate(config)
+    (
+        observations,
+        probabilities,
+        time_ms,
+        parameters,
+        baselines,
+        baseline_probabilities,
+        physics_arrays,
+    ) = simulate(
+        config,
+        include_baseline_probabilities=True,
+        include_physics_arrays=True,
+    )
     arrays = {
         "observations": observations,
         "time_ms": time_ms,
@@ -758,23 +1116,26 @@ def main() -> None:
     }
     if probabilities is not None:
         arrays["probabilities"] = probabilities
+        assert baseline_probabilities is not None
+        arrays["baseline_probabilities"] = baseline_probabilities
+    arrays.update(physics_arrays)
     np.savez_compressed(output / "simulated_events.npz", **arrays)
     parameters.to_csv(output / "true_parameters.csv", index=False)
     (output / "resolved_config.json").write_text(json.dumps(config, indent=2) + "\n")
     if args.syndrome_config:
         from generate_syndromes import generate_syndromes, save_syndrome_output
 
-        syndrome_config = json.loads(Path(args.syndrome_config).read_text())
+        assert syndrome_config is not None
         syndrome_result, syndrome_metadata = generate_syndromes(
             probabilities,
-            baselines,
+            baseline_probabilities,
             COORDS,
             syndrome_config,
             seed=args.syndrome_seed,
+            time_ms=time_ms,
+            t1_us=physics_arrays.get("t1_us"),
         )
-        syndrome_result["time_ms"] = time_ms.astype(np.float32)
         syndrome_metadata["source_simulation"] = str(output / "simulated_events.npz")
-        syndrome_metadata["round_mapping"] = "one simulator sample per abstract QEC round"
         syndrome_metadata["simulator_time_step_ms"] = float(np.median(np.diff(time_ms)))
         save_syndrome_output(output, syndrome_result, syndrome_metadata)
     print(f"generated {len(parameters)} events x {len(time_ms)} times x {len(COORDS)} qubits")

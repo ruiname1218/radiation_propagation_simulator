@@ -1,0 +1,53 @@
+{
+  "evaluation": "matched-seed MAIN grouped split comparison; test previously inspected and not used for QP tuning",
+  "simulated_events_per_model": 256,
+  "models": [
+    "empirical_v5",
+    "qp_ode_v5"
+  ],
+  "test_real_events": 53,
+  "test_results": [
+    {
+      "split": "test",
+      "model": "empirical_v5",
+      "feature_group": "normalized_shape",
+      "real_events": 53,
+      "inside_95pct": 48,
+      "mean_nearest_rmse": 0.14704140565173984,
+      "median_outlier_percentile": 60.311284046692606,
+      "inside_95pct_fraction": 0.9056603773584906
+    },
+    {
+      "split": "test",
+      "model": "empirical_v5",
+      "feature_group": "raw",
+      "real_events": 53,
+      "inside_95pct": 50,
+      "mean_nearest_rmse": 0.03605065354604986,
+      "median_outlier_percentile": 28.01556420233463,
+      "inside_95pct_fraction": 0.9433962264150944
+    },
+    {
+      "split": "test",
+      "model": "qp_ode_v5",
+      "feature_group": "normalized_shape",
+      "real_events": 53,
+      "inside_95pct": 48,
+      "mean_nearest_rmse": 0.15104626534174534,
+      "median_outlier_percentile": 62.64591439688716,
+      "inside_95pct_fraction": 0.9056603773584906
+    },
+    {
+      "split": "test",
+      "model": "qp_ode_v5",
+      "feature_group": "raw",
+      "real_events": 53,
+      "inside_95pct": 49,
+      "mean_nearest_rmse": 0.036508169165635485,
+      "median_outlier_percentile": 23.346303501945524,
+      "inside_95pct_fraction": 0.9245283018867925
+    }
+  ],
+  "test_was_used_for_calibration": false,
+  "warning": "Coverage and nearest RMSE must be interpreted together; broad distributions can improve coverage without reducing RMSE."
+}
