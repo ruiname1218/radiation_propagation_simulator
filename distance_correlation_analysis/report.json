@@ -1,0 +1,127 @@
+{
+  "estimand": "synchronous connected Pearson correlation of binary qubit errors",
+  "formula": "rho_ij = (E[Xi Xj] - E[Xi]E[Xj]) / sqrt(pi(1-pi) pj(1-pj))",
+  "distance_summary": "rho(d) is the mean rho_ij for pairs in each distance bin",
+  "selected_model": "gaussian",
+  "selection_rule": "lowest-complexity model within one SE of minimum calibration recording-group CV RMSE",
+  "calibration_events": 206,
+  "calibration_recordings": 58,
+  "bootstrap_replicates": 200,
+  "bootstrap_unit": "source recording",
+  "validation_or_test_used_for_model_selection": false,
+  "test_is_new_blind_test": false,
+  "simulated_events": 1024,
+  "simulation_vs_real_rmse": [
+    {
+      "real_split": "calibration",
+      "window": "baseline_-20_-3",
+      "weighted_rmse": 0.02260076325227462
+    },
+    {
+      "real_split": "calibration",
+      "window": "onset_0_0.5",
+      "weighted_rmse": 0.020412924301516484
+    },
+    {
+      "real_split": "calibration",
+      "window": "early_0.5_1.5",
+      "weighted_rmse": 0.013551718735675284
+    },
+    {
+      "real_split": "calibration",
+      "window": "mid_1.5_3",
+      "weighted_rmse": 0.004952704101841505
+    },
+    {
+      "real_split": "calibration",
+      "window": "recovery_3_5",
+      "weighted_rmse": 0.005960769862603164
+    },
+    {
+      "real_split": "calibration",
+      "window": "late_5_10",
+      "weighted_rmse": 0.009142253264098224
+    },
+    {
+      "real_split": "calibration",
+      "window": "post_0_10",
+      "weighted_rmse": 0.005571584495353186
+    },
+    {
+      "real_split": "validation",
+      "window": "baseline_-20_-3",
+      "weighted_rmse": 0.02207601936979802
+    },
+    {
+      "real_split": "validation",
+      "window": "onset_0_0.5",
+      "weighted_rmse": 0.018333764306161432
+    },
+    {
+      "real_split": "validation",
+      "window": "early_0.5_1.5",
+      "weighted_rmse": 0.013493117827246255
+    },
+    {
+      "real_split": "validation",
+      "window": "mid_1.5_3",
+      "weighted_rmse": 0.0047370897655581185
+    },
+    {
+      "real_split": "validation",
+      "window": "recovery_3_5",
+      "weighted_rmse": 0.00816245997311056
+    },
+    {
+      "real_split": "validation",
+      "window": "late_5_10",
+      "weighted_rmse": 0.01369819443305875
+    },
+    {
+      "real_split": "validation",
+      "window": "post_0_10",
+      "weighted_rmse": 0.00882530956445752
+    },
+    {
+      "real_split": "test",
+      "window": "baseline_-20_-3",
+      "weighted_rmse": 0.015499791014971512
+    },
+    {
+      "real_split": "test",
+      "window": "onset_0_0.5",
+      "weighted_rmse": 0.026261912706190865
+    },
+    {
+      "real_split": "test",
+      "window": "early_0.5_1.5",
+      "weighted_rmse": 0.021909185213959518
+    },
+    {
+      "real_split": "test",
+      "window": "mid_1.5_3",
+      "weighted_rmse": 0.013859497976424972
+    },
+    {
+      "real_split": "test",
+      "window": "recovery_3_5",
+      "weighted_rmse": 0.019582955473867042
+    },
+    {
+      "real_split": "test",
+      "window": "late_5_10",
+      "weighted_rmse": 0.007981732546912828
+    },
+    {
+      "real_split": "test",
+      "window": "post_0_10",
+      "weighted_rmse": 0.010424350560123946
+    }
+  ],
+  "important_limits": [
+    "The correlation includes common event-strength and temporal-envelope effects; fitted offsets represent long-range common-mode correlation.",
+    "Rows within a recording are not treated as independent for confidence intervals.",
+    "MAIN 100-us sampling cannot resolve microsecond wavefront correlations.",
+    "The simulator latent Gaussian-field covariance is not identical to the final binary-error correlation measured here."
+  ]
+}

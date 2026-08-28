@@ -1,0 +1,129 @@
+{
+  "experiment": "separate effective source lifetime from QP trapping/recombination",
+  "selection_splits": [
+    "calibration",
+    "validation"
+  ],
+  "test_split_evaluated": false,
+  "simulated_events_per_candidate": 256,
+  "common_seed": 20260825,
+  "validation_feature_metrics": {
+    "legacy coupled / raw": {
+      "inside_95pct_fraction": 0.9464285714285714,
+      "mean_nearest_rmse": 0.03747527432471374
+    },
+    "legacy coupled / normalized_shape": {
+      "inside_95pct_fraction": 0.9285714285714286,
+      "mean_nearest_rmse": 0.1337240970771659
+    },
+    "separate source, variable rates / raw": {
+      "inside_95pct_fraction": 0.9464285714285714,
+      "mean_nearest_rmse": 0.03823386471815166
+    },
+    "separate source, variable rates / normalized_shape": {
+      "inside_95pct_fraction": 0.9285714285714286,
+      "mean_nearest_rmse": 0.13262092769083503
+    },
+    "separate source, fixed rates / raw": {
+      "inside_95pct_fraction": 0.9464285714285714,
+      "mean_nearest_rmse": 0.03815689941797168
+    },
+    "separate source, fixed rates / normalized_shape": {
+      "inside_95pct_fraction": 0.9285714285714286,
+      "mean_nearest_rmse": 0.13231037537149262
+    }
+  },
+  "validation_decay_wasserstein_ms": {
+    "legacy coupled": 3.730032198423321,
+    "separate source, variable rates": 2.6983923627726143,
+    "separate source, fixed rates": 2.7217730901355734
+  },
+  "identifiability": [
+    {
+      "model": "legacy coupled",
+      "source_parameter": "decay_time_ms",
+      "source_lifetime_median_ms": 16.294130404461818,
+      "trapping_lifetime_median_ms": 0.020467796670027665,
+      "source_to_trapping_timescale_ratio": 796.086196631139,
+      "spearman_output_tau_vs_source_lifetime": 0.8779511902037076,
+      "spearman_output_tau_vs_trapping_rate": 0.040464780270084676,
+      "spearman_output_tau_vs_recombination_rate": -0.12704566262302583
+    },
+    {
+      "model": "separate source, variable rates",
+      "source_parameter": "qp_source_lifetime_ms",
+      "source_lifetime_median_ms": 15.572089189538463,
+      "trapping_lifetime_median_ms": 0.020467796670027665,
+      "source_to_trapping_timescale_ratio": 760.8092576149974,
+      "spearman_output_tau_vs_source_lifetime": 0.847373540856031,
+      "spearman_output_tau_vs_trapping_rate": 0.09596661135271227,
+      "spearman_output_tau_vs_recombination_rate": 0.0023482204165712977
+    },
+    {
+      "model": "separate source, fixed rates",
+      "source_parameter": "qp_source_lifetime_ms",
+      "source_lifetime_median_ms": 15.572089189538463,
+      "trapping_lifetime_median_ms": 0.02,
+      "source_to_trapping_timescale_ratio": 778.6044594769231,
+      "spearman_output_tau_vs_source_lifetime": 0.8436169604028381,
+      "spearman_output_tau_vs_trapping_rate": NaN,
+      "spearman_output_tau_vs_recombination_rate": NaN
+    }
+  ],
+  "validation_delta_bootstrap": [
+    {
+      "metric": "mean nearest RMSE: raw",
+      "candidate": "separate source, variable rates",
+      "candidate_minus_legacy": 0.0007585903934379295,
+      "bootstrap_95pct_low": -1.3043338420712911e-05,
+      "bootstrap_95pct_high": 0.0015031211192981589,
+      "lower_is_better": true
+    },
+    {
+      "metric": "mean nearest RMSE: raw",
+      "candidate": "separate source, fixed rates",
+      "candidate_minus_legacy": 0.000681625093257943,
+      "bootstrap_95pct_low": -0.00011982576730020066,
+      "bootstrap_95pct_high": 0.0016191035842786092,
+      "lower_is_better": true
+    },
+    {
+      "metric": "mean nearest RMSE: normalized_shape",
+      "candidate": "separate source, variable rates",
+      "candidate_minus_legacy": -0.0011031693863308711,
+      "bootstrap_95pct_low": -0.0035831010450680946,
+      "bootstrap_95pct_high": 0.0013948917594520693,
+      "lower_is_better": true
+    },
+    {
+      "metric": "mean nearest RMSE: normalized_shape",
+      "candidate": "separate source, fixed rates",
+      "candidate_minus_legacy": -0.0014137217056732977,
+      "bootstrap_95pct_low": -0.004135619388997105,
+      "bootstrap_95pct_high": 0.0011855689672000418,
+      "lower_is_better": true
+    },
+    {
+      "metric": "decay tau Wasserstein distance (ms)",
+      "candidate": "separate source, variable rates",
+      "candidate_minus_legacy": -1.0316398356507066,
+      "bootstrap_95pct_low": -2.6047286660860998,
+      "bootstrap_95pct_high": 0.49786195173766923,
+      "lower_is_better": true
+    },
+    {
+      "metric": "decay tau Wasserstein distance (ms)",
+      "candidate": "separate source, fixed rates",
+      "candidate_minus_legacy": -1.0082591082877475,
+      "bootstrap_95pct_low": -2.4725938254609625,
+      "bootstrap_95pct_high": 0.532017772073469,
+      "lower_is_better": true
+    }
+  ],
+  "interpretation_limits": [
+    "The independent source lifetime distribution uses only the MAIN calibration split.",
+    "It is an effective source proxy, not a direct phonon-lifetime measurement.",
+    "MAIN has 0.1 ms sampling, while 1/s is about 0.02 ms, so trapping is weakly identifiable from MAIN.",
+    "No test-split metric is computed by this script."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "source": "analysis_results/stretched_parameters_over_time.csv",
+  "events": 3,
+  "spatial_model": "p=p0+(1-p0)*A*exp(-(r/lambda)^beta)",
+  "regression": "separate OLS ln(lambda^2/mm^2)=intercept+alpha*ln(t/ms) per FAST event",
+  "ordinary_diffusion_reference": "alpha=1",
+  "uncertainty": {
+    "points": "transformed 95% parametric-bootstrap lambda intervals",
+    "alpha": "95% Student-t OLS interval across time windows"
+  },
+  "limitations": [
+    "Only three FAST events are available.",
+    "Time windows are not independent because they come from one event trajectory.",
+    "A nonzero initial spatial scale can bend the early-time log-log relationship."
+  ]
+}

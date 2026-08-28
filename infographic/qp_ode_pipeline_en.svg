@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1440pt" height="810pt" viewBox="0 0 1440 810" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-08-25T22:48:29.997488</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 810 
+L 1440 810 
+L 1440 0 
+L 0 0 
+z
+" style="fill: #f5f8fc"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 63.792 205.3836 
+L 291.99168 205.3836 
+Q 316.09728 205.3836 316.09728 203.634 
+L 316.09728 118.098 
+Q 316.09728 116.3484 291.99168 116.3484 
+L 63.792 116.3484 
+Q 39.6864 116.3484 39.6864 118.098 
+L 39.6864 203.634 
+Q 39.6864 205.3836 63.792 205.3836 
+z
+" clip-path="url(#pe107996d2c)" style="fill: #eef5ff; stroke: #2675d8; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 334.84608 205.3836 
+L 563.04576 205.3836 
+Q 587.15136 205.3836 587.15136 203.634 
+L 587.15136 118.098 
+Q 587.15136 116.3484 563.04576 116.3484 
+L 334.84608 116.3484 
+Q 310.74048 116.3484 310.74048 118.098 
+L 310.74048 203.634 
+Q 310.74048 205.3836 334.84608 205.3836 
+z
+" clip-path="url(#pe107996d2c)" style="fill: #eef5ff; stroke: #2675d8; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 605.90016 205.3836 
+L 834.09984 205.3836 
+Q 858.20544 205.3836 858.20544 203.634 
+L 858.20544 118.098 
+Q 858.20544 116.3484 834.09984 116.3484 
+L 605.90016 116.3484 
+Q 581.79456 116.3484 581.79456 118.098 
+L 581.79456 203.634 
+Q 581.79456 205.3836 605.90016 205.3836 
+z
+" clip-path="url(#pe107996d2c)" style="fill: #eef5ff; stroke: #2675d8; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 876.95424 205.3836 
+L 1105.15392 205.3836 
+Q 1129.25952 205.3836 1129.25952 203.634 
+L 1129.25952 118.098 
+Q 1129.25952 116.3484 1105.15392 116.3484 
+L 876.95424 116.3484 
+Q 852.84864 116.3484 852.84864 118.098 
+L 852.84864 203.634 
+Q 852.84864 205.3836 876.95424 205.3836 
+z
+" clip-path="url(#pe107996d2c)" style="fill: #eef5ff; stroke: #2675d8; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 1148.00832 205.3836 
+L 1376.208 205.3836 
+Q 1400.3136 205.3836 1400.3136 203.634 
+L 1400.3136 118.098 
+Q 1400.3136 116.3484 1376.208 116.3484 
+L 1148.00832 116.3484 
+Q 1123.90272 116.3484 1123.90272 118.098 
+L 1123.90272 203.634 
+Q 1123.90272 205.3836 1148.00832 205.3836 
+z
+" clip-path="url(#pe107996d2c)" style="fill: #eef5ff; stroke: #2675d8; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #2675d8" x="50.4" y="98.558453" transform="rotate(-0 50.4 98.558453)">INPUT — PATEL'S FIVE AXES</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2675d8" x="177.89184" y="147.791219" transform="rotate(-0 177.89184 147.791219)">1  SPREAD SHAPE</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(129.094824 173.741927)">circular • elliptical</text>
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(142.254988 186.943136)">other profiles</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2675d8" x="448.94592" y="147.791219" transform="rotate(-0 448.94592 147.791219)">2  SPREAD SPEED</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(396.200772 173.741927)">apparent wavefront</text>
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(426.215107 186.943136)">speed  v</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2675d8" x="720" y="147.791219" transform="rotate(-0 720 147.791219)">3  MAX DISTANCE</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(680.678336 173.59313)">affected range</text>
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(702.272273 186.794339)">d_max</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2675d8" x="991.05408" y="147.791219" transform="rotate(-0 991.05408 147.791219)">4  EPICENTER</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(950.362314 173.741927)">source location</text>
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(970.337877 186.943136)">(x0, y0)</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #2675d8" x="1262.10816" y="147.791219" transform="rotate(-0 1262.10816 147.791219)">5  STRENGTH</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1228.889676 173.741927)">amplitude +</text>
+    <text style="font-size: 10.7px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1227.422605 186.943136)">spatial falloff</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 66.4704 476.3772 
+L 455.7312 476.3772 
+Q 482.5152 476.3772 482.5152 466.0092 
+L 482.5152 255.5388 
+Q 482.5152 245.1708 455.7312 245.1708 
+L 66.4704 245.1708 
+Q 39.6864 245.1708 39.6864 255.5388 
+L 39.6864 466.0092 
+Q 39.6864 476.3772 66.4704 476.3772 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #12a9c7; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 66.4704 307.8972 
+L 455.7312 307.8972 
+Q 482.5152 307.8972 482.5152 297.5292 
+L 482.5152 255.5388 
+Q 482.5152 245.1708 455.7312 245.1708 
+L 66.4704 245.1708 
+Q 39.6864 245.1708 39.6864 255.5388 
+L 39.6864 297.5292 
+Q 39.6864 307.8972 66.4704 307.8972 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #12a9c7; stroke: #12a9c7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 525.3696 476.3772 
+L 914.6304 476.3772 
+Q 941.4144 476.3772 941.4144 466.0092 
+L 941.4144 255.5388 
+Q 941.4144 245.1708 914.6304 245.1708 
+L 525.3696 245.1708 
+Q 498.5856 245.1708 498.5856 255.5388 
+L 498.5856 466.0092 
+Q 498.5856 476.3772 525.3696 476.3772 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #12a9c7; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 525.3696 307.8972 
+L 914.6304 307.8972 
+Q 941.4144 307.8972 941.4144 297.5292 
+L 941.4144 255.5388 
+Q 941.4144 245.1708 914.6304 245.1708 
+L 525.3696 245.1708 
+Q 498.5856 245.1708 498.5856 255.5388 
+L 498.5856 297.5292 
+Q 498.5856 307.8972 525.3696 307.8972 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #12a9c7; stroke: #12a9c7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 984.2688 476.3772 
+L 1373.5296 476.3772 
+Q 1400.3136 476.3772 1400.3136 466.0092 
+L 1400.3136 255.5388 
+Q 1400.3136 245.1708 1373.5296 245.1708 
+L 984.2688 245.1708 
+Q 957.4848 245.1708 957.4848 255.5388 
+L 957.4848 466.0092 
+Q 957.4848 476.3772 984.2688 476.3772 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #e7862a; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 984.2688 307.8972 
+L 1373.5296 307.8972 
+Q 1400.3136 307.8972 1400.3136 297.5292 
+L 1400.3136 255.5388 
+Q 1400.3136 245.1708 1373.5296 245.1708 
+L 984.2688 245.1708 
+Q 957.4848 245.1708 957.4848 255.5388 
+L 957.4848 297.5292 
+Q 957.4848 307.8972 984.2688 307.8972 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #e7862a; stroke: #e7862a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 984.2688 751.1292 
+L 1373.5296 751.1292 
+Q 1400.3136 751.1292 1400.3136 740.7612 
+L 1400.3136 530.2908 
+Q 1400.3136 519.9228 1373.5296 519.9228 
+L 984.2688 519.9228 
+Q 957.4848 519.9228 957.4848 530.2908 
+L 957.4848 740.7612 
+Q 957.4848 751.1292 984.2688 751.1292 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #e7862a; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 984.2688 582.6492 
+L 1373.5296 582.6492 
+Q 1400.3136 582.6492 1400.3136 572.2812 
+L 1400.3136 530.2908 
+Q 1400.3136 519.9228 1373.5296 519.9228 
+L 984.2688 519.9228 
+Q 957.4848 519.9228 957.4848 530.2908 
+L 957.4848 572.2812 
+Q 957.4848 582.6492 984.2688 582.6492 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #e7862a; stroke: #e7862a; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 525.3696 751.1292 
+L 914.6304 751.1292 
+Q 941.4144 751.1292 941.4144 740.7612 
+L 941.4144 530.2908 
+Q 941.4144 519.9228 914.6304 519.9228 
+L 525.3696 519.9228 
+Q 498.5856 519.9228 498.5856 530.2908 
+L 498.5856 740.7612 
+Q 498.5856 751.1292 525.3696 751.1292 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #7656c9; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 525.3696 582.6492 
+L 914.6304 582.6492 
+Q 941.4144 582.6492 941.4144 572.2812 
+L 941.4144 530.2908 
+Q 941.4144 519.9228 914.6304 519.9228 
+L 525.3696 519.9228 
+Q 498.5856 519.9228 498.5856 530.2908 
+L 498.5856 572.2812 
+Q 498.5856 582.6492 525.3696 582.6492 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #7656c9; stroke: #7656c9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 66.4704 751.1292 
+L 455.7312 751.1292 
+Q 482.5152 751.1292 482.5152 740.7612 
+L 482.5152 530.2908 
+Q 482.5152 519.9228 455.7312 519.9228 
+L 66.4704 519.9228 
+Q 39.6864 519.9228 39.6864 530.2908 
+L 39.6864 740.7612 
+Q 39.6864 751.1292 66.4704 751.1292 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #ffffff; stroke: #2c9b72; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 66.4704 582.6492 
+L 455.7312 582.6492 
+Q 482.5152 582.6492 482.5152 572.2812 
+L 482.5152 530.2908 
+Q 482.5152 519.9228 455.7312 519.9228 
+L 66.4704 519.9228 
+Q 39.6864 519.9228 39.6864 530.2908 
+L 39.6864 572.2812 
+Q 39.6864 582.6492 66.4704 582.6492 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #2c9b72; stroke: #2c9b72; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="261.1008" y="280.452312" transform="rotate(-0 261.1008 280.452312)">1  SPATIAL FIELD + ARRIVAL</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 335.58825)">u_i = (q_i-e) dot major     v_i = (q_i-e) dot minor</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 351.512112)">d_i = sqrt[(u_i/sqrt(a))^2 + (v_i sqrt(a))^2]</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 367.435975)">t_arr,i = d_i / v + delta_i</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 383.359837)">K_i(t) = exp[-(d_i/lambda(t))^beta(t)]</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 399.2837)">C_i = sigmoid[(d_max-d_i)/w_cut]</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #12a9c7" x="83.88" y="451.923125" transform="rotate(-0 83.88 451.923125)">Distance, wavefront arrival, shape, and cutoff</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="720" y="280.452312" transform="rotate(-0 720 280.452312)">2  QP GENERATION DRIVE</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 336.196125)">W_i(t) = sigmoid[(t-t_arr,i)/w_front]</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 353.257406)">A(t) = Amax R(t) exp[-max(t-t_peak,0)/tau_decay]</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 370.318687)">g_i(t) = G0 A(t) W_i(t) K_i(t) C_i eta_i</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #12a9c7" x="542.7792" y="451.841875" transform="rotate(-0 542.7792 451.841875)">A Google-calibrated proxy supplies QPs to each qubit</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="1178.8992" y="280.452312" transform="rotate(-0 1178.8992 280.452312)">3  QP DYNAMICS</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #172033" x="1001.6784" y="336.196125" transform="rotate(-0 1001.6784 336.196125)">dx_i/dt = g_i(t) - s x_i - r x_i^2</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #e7862a" x="1001.6784" y="451.841875" transform="rotate(-0 1001.6784 451.841875)">g: generation     s: trapping     r: recombination</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="1178.8992" y="555.204313" transform="rotate(-0 1178.8992 555.204313)">4  QP -&gt; T1 + OBSERVATION</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1001.6784 611.011875)">DeltaGamma1_i = (x_i/pi) sqrt(2 omega01 DeltaAl/hbar)</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1001.6784 628.073156)">1/T1_i = 1/T1_base + DeltaGamma1_i</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1001.6784 645.134437)">p_rad,i = 1 - exp(-DeltaGamma1_i tau_exp)</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(1001.6784 662.195719)">p_obs,i = 1 - (1-p_base,i)(1-p_rad,i)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #e7862a" x="1001.6784" y="726.593875" transform="rotate(-0 1001.6784 726.593875)">This branch produces the response used for Google-data validation</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="720" y="555.204313" transform="rotate(-0 720 555.204313)">5  T1/T2 -&gt; PAULI CHANNEL</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 610.34025)">1/T2_i = 1/(2 T1_i) + 1/Tphi</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 626.264113)">a_i = exp(-dt/T2_i)     b_i = exp(-dt/T1_i)</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 642.187975)">pX_i = pY_i = (1-b_i)/4</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 658.111837)">pZ_i = (1-2a_i+b_i)/4</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(542.7792 674.0357)">pI_i = (1+2a_i+b_i)/4</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7656c9" x="542.7792" y="726.593875" transform="rotate(-0 542.7792 726.593875)">One I/X/Y/Z probability distribution per qubit and QEC round</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 14.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="261.1008" y="555.204313" transform="rotate(-0 261.1008 555.204313)">6  SYNDROME -&gt; GNN DATA</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 610.39975)">X_frame(t) = X_frame(t-1) XOR X_fault(t)</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 626.323612)">Z_frame(t) = Z_frame(t-1) XOR Z_fault(t)</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 642.247475)">S_Z(t) = H_Z X_frame(t) mod 2</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 658.171337)">S_X(t) = H_X Z_frame(t) mod 2</text>
+    <text style="font-size: 11.2px; font-family: 'DejaVu Sans'; fill: #172033" transform="translate(83.88 674.0952)">D(t) = S(t) XOR S(t-1)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #2c9b72" x="83.88" y="726.593875" transform="rotate(-0 83.88 726.593875)">Output: syndrome, detection events, and true epicenter labels</text>
+   </g>
+   <g id="patch_19">
+    <path d="M 476.822619 360.774 
+Q 490.553591 360.774 501.489478 360.774 
+" clip-path="url(#pdf541e673c)" style="fill: none; stroke: #12a9c7; stroke-width: 2.5; stroke-linecap: round"/>
+    <path d="M 495.889478 357.974 
+L 501.489478 360.774 
+L 495.889478 363.574 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #12a9c7; stroke: #12a9c7; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 935.721819 360.774 
+Q 949.452791 360.774 960.388678 360.774 
+" clip-path="url(#pdf541e673c)" style="fill: none; stroke: #e7862a; stroke-width: 2.5; stroke-linecap: round"/>
+    <path d="M 954.788678 357.974 
+L 960.388678 360.774 
+L 954.788678 363.574 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #e7862a; stroke: #e7862a; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 1178.8992 475.821527 
+Q 1178.8992 498.14956 1178.8992 517.682508 
+" clip-path="url(#pdf541e673c)" style="fill: none; stroke: #e7862a; stroke-width: 2.5; stroke-linecap: round"/>
+    <path d="M 1181.6992 512.082508 
+L 1178.8992 517.682508 
+L 1176.0992 512.082508 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #e7862a; stroke: #e7862a; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 963.177381 635.526 
+Q 949.446409 635.526 938.510522 635.526 
+" clip-path="url(#pdf541e673c)" style="fill: none; stroke: #7656c9; stroke-width: 2.5; stroke-linecap: round"/>
+    <path d="M 944.110522 638.326 
+L 938.510522 635.526 
+L 944.110522 632.726 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #7656c9; stroke: #7656c9; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 504.278181 635.526 
+Q 490.547209 635.526 479.611322 635.526 
+" clip-path="url(#pdf541e673c)" style="fill: none; stroke: #2c9b72; stroke-width: 2.5; stroke-linecap: round"/>
+    <path d="M 485.211322 638.326 
+L 479.611322 635.526 
+L 485.211322 632.726 
+z
+" clip-path="url(#pdf541e673c)" style="fill: #2c9b72; stroke: #2c9b72; stroke-width: 2.5; stroke-linecap: round"/>
+   </g>
+  </g>
+  <g id="text_30">
+   <text style="font-weight: 700; font-size: 30px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0b1739" x="50.4" y="51.145313" transform="rotate(-0 50.4 51.145313)">QP-ODE simulator: complete mathematical pipeline</text>
+  </g>
+  <g id="text_31">
+   <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5e6b7d" x="50.4" y="80.627578" transform="rotate(-0 50.4 80.627578)">Patel's five event controls flow through the spatial model, QP dynamics, qubit channel, and syndrome generator</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe107996d2c">
+   <rect x="50.4" y="109.35" width="1339.2" height="97.2"/>
+  </clipPath>
+  <clipPath id="pdf541e673c">
+   <rect x="50.4" y="238.95" width="1339.2" height="518.4"/>
+  </clipPath>
+ </defs>
+</svg>

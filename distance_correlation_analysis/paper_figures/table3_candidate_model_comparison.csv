@@ -1,0 +1,5 @@
+model,formula,offset_b,amplitude_A,correlation_length_L_mm,alpha,post_0_10_calibration_fit_rmse,recording_group_cv_mean_rmse,recording_group_cv_se,selected_by_one_se_rule,note
+constant,rho(d) = b,0.0900156354499794,0.0,,,0.0173820330253024,0.031538586439432,0.0038073440989463,False,
+exponential,rho(d) = b + A exp(-d/L),-0.4231943705099898,0.5466598286919977,49.99999999999999,1.0,0.0047591400387211,0.0238116464104795,0.0047394796575139,False,L reached the 50-mm upper fit bound; parameters are weakly identified
+gaussian,rho(d) = b + A exp[-0.5(d/L)^2],0.053878975754896,0.0610857416219316,3.057891744921004,2.0,0.0043057709246119,0.0237395983610851,0.0047339704219261,True,selected by the one-SE rule
+stretched,rho(d) = b + A exp[-(d/L)^alpha],0.0614493260391234,0.0504864578533779,3.8929595036490543,2.6686155297283274,0.004139778193977,0.0237326747265635,0.0047492237655541,False,"lowest mean CV RMSE, but adds a free alpha parameter"

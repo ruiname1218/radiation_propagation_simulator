@@ -1,0 +1,16 @@
+{
+  "estimate_source": "analysis_results/main_lambda_vs_sqrt_time_estimates.csv",
+  "summary_source": "analysis_results/main_lambda_vs_sqrt_time_summary.csv",
+  "model": "ln(lambda^2/mm^2) = event_intercept + alpha*ln(t/ms) + error",
+  "interpretation": {
+    "alpha_1": "ordinary diffusive scale growth, lambda^2 proportional to time",
+    "alpha_between_0_and_1": "sublinear/sub-diffusive scale growth",
+    "alpha_0": "no systematic scale growth"
+  },
+  "bootstrap": "source-recording cluster bootstrap",
+  "limitations": [
+    "A nonzero initial spatial scale can bend a log-log relationship at early times.",
+    "The MAIN 27-to-26 channel mapping remains assumed rather than documented.",
+    "A fitted power law is a phenomenological diagnostic, not proof of microscopic diffusion."
+  ]
+}

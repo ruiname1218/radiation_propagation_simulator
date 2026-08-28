@@ -1,0 +1,7 @@
+metric,candidate,candidate_minus_legacy,bootstrap_95pct_low,bootstrap_95pct_high,lower_is_better
+mean nearest RMSE: raw,"separate source, variable rates",0.0007585903934379295,-1.3043338420712911e-05,0.0015031211192981589,True
+mean nearest RMSE: raw,"separate source, fixed rates",0.000681625093257943,-0.00011982576730020066,0.0016191035842786092,True
+mean nearest RMSE: normalized_shape,"separate source, variable rates",-0.0011031693863308711,-0.0035831010450680946,0.0013948917594520693,True
+mean nearest RMSE: normalized_shape,"separate source, fixed rates",-0.0014137217056732977,-0.004135619388997105,0.0011855689672000418,True
+decay tau Wasserstein distance (ms),"separate source, variable rates",-1.0316398356507066,-2.6047286660860998,0.49786195173766923,True
+decay tau Wasserstein distance (ms),"separate source, fixed rates",-1.0082591082877475,-2.4725938254609625,0.532017772073469,True

@@ -12,9 +12,12 @@ from simulate_events import (
     elliptical_distance,
     event_probability,
     load_config,
+    qp_dephasing_rate_per_us,
     qp_relaxation_coefficient_per_us,
     quadratic_coordinate_field,
     sample_low_rank_spatial_field,
+    sample_event_schedule,
+    sample_parameters,
     simulate,
     solve_qp_dynamics,
     spatial_covariance,
@@ -57,6 +60,37 @@ class SimulatorTests(unittest.TestCase):
         self.assertTrue(np.all((probability >= 0) & (probability <= 1)))
         np.testing.assert_allclose(probability[0], baseline)
         self.assertGreater(probability[2].mean(), probability[0].mean())
+
+    def test_event_onset_shifts_response_and_control_removes_radiation(self):
+        parameters = self._base_parameters()
+        parameters["event_onset_ms"] = 1.0
+        time = np.asarray([0.0, 0.9, 1.0, 2.0])
+        baseline = np.full(len(COORDS), 0.1)
+        shifted = event_probability(time, parameters, baseline, np.ones(len(COORDS)))
+        np.testing.assert_allclose(
+            shifted[:2], np.broadcast_to(baseline, shifted[:2].shape)
+        )
+        self.assertGreater(float(shifted[-1].mean()), 0.1)
+        control = event_probability(
+            time,
+            dict(parameters, is_control=True),
+            baseline,
+            np.ones(len(COORDS)),
+        )
+        np.testing.assert_allclose(control, np.broadcast_to(baseline, control.shape))
+
+    def test_event_schedule_is_reproducible_and_has_exact_control_count(self):
+        config = json.loads(json.dumps(self.config))
+        config["event_timing"] = {
+            "onset_time_ms": [0.25, 0.75],
+            "control_fraction": 0.1,
+        }
+        first = sample_event_schedule(config, 32, 123)
+        second = sample_event_schedule(config, 32, 123)
+        np.testing.assert_array_equal(first[0], second[0])
+        np.testing.assert_array_equal(first[1], second[1])
+        self.assertTrue(np.all((first[0] >= 0.25) & (first[0] <= 0.75)))
+        self.assertEqual(int(first[1].sum()), 3)
 
     def test_qp_relaxation_coefficient_has_expected_physical_scale(self):
         coefficient = qp_relaxation_coefficient_per_us(191.0, 5.0)
@@ -116,6 +150,35 @@ class SimulatorTests(unittest.TestCase):
         self.assertGreater(float(np.max(diagnostics["x_qp"])), 0.0)
         self.assertLess(float(np.min(diagnostics["t1_us"])), 30.0)
         self.assertEqual(diagnostics["x_qp"].shape, probability.shape)
+
+    def test_separated_qp_source_lifetime_controls_drive_decay(self):
+        parameters = self._base_parameters()
+        parameters.update(
+            {
+                "temporal_backend": "qp_ode",
+                "qp_source_decay_mode": "independent_lognormal",
+                "qp_source_lifetime_ms": 6.0,
+                "qp_trapping_rate_per_us": 0.05,
+                "qp_recombination_rate_per_us": 100.0,
+                "qp_generation_scale_per_us": 2e-7,
+                "qp_baseline_t1_us": 30.0,
+                "qp_measurement_exposure_us": 1.0,
+                "qp_al_gap_uev": 191.0,
+                "qp_qubit_frequency_ghz": 5.0,
+                "qp_maximum_radiation_probability": 0.999,
+            }
+        )
+        time = np.arange(-0.2, 30.0, 0.1)
+        baseline = np.full(len(COORDS), 0.1)
+        first = event_probability(time, parameters, baseline, np.ones(len(COORDS)))
+        changed_legacy_decay = dict(parameters, decay_time_ms=80.0)
+        second = event_probability(
+            time, changed_legacy_decay, baseline, np.ones(len(COORDS))
+        )
+        np.testing.assert_allclose(first, second)
+        longer_source = dict(parameters, qp_source_lifetime_ms=24.0)
+        third = event_probability(time, longer_source, baseline, np.ones(len(COORDS)))
+        self.assertGreater(float(third[time > 20].mean()), float(first[time > 20].mean()))
 
     def test_target_peak_fraction_is_respected(self):
         parameters = {
@@ -373,6 +436,21 @@ class SimulatorTests(unittest.TestCase):
         self.assertEqual(config["propagation"]["ballistic_speed_m_per_s"], [10.0, 35.0])
         self.assertNotIn("base_profile", config)
 
+    def test_separated_qp_profile_samples_bounded_independent_source_lifetime(self):
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/google_general_spatial_v5_qp_ode_separated.json"),
+        )
+        parameters = sample_parameters(
+            np.random.default_rng(1),
+            config,
+            physics_rng=np.random.default_rng(2),
+            source_rng=np.random.default_rng(3),
+        )
+        self.assertEqual(parameters["qp_source_decay_mode"], "independent_lognormal")
+        self.assertGreaterEqual(parameters["qp_source_lifetime_ms"], 2.0)
+        self.assertLessEqual(parameters["qp_source_lifetime_ms"], 100.0)
+
     def test_simulation_can_return_saved_qp_physics_arrays(self):
         config = load_config(
             Path("simulator_config.json"),
@@ -399,6 +477,140 @@ class SimulatorTests(unittest.TestCase):
             self.assertTrue(np.isfinite(physics[name]).all())
         self.assertTrue((result[3].temporal_backend == "qp_ode").all())
 
+    def test_simulation_accepts_an_arbitrary_qec_layout(self):
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/generic_qec_qp_ode.json"),
+        )
+        config["n_events"] = 2
+        config["time"] = {"start_ms": -0.01, "end_ms": 0.03, "dt_ms": 0.01}
+        config["event_timing"] = {"onset_time_ms": 0.0, "control_fraction": 0.0}
+        custom_coords = np.asarray(
+            [[-1.5, -0.5], [0.0, 0.0], [1.5, 0.5], [0.0, 2.0]], dtype=float
+        )
+        result = simulate(
+            config,
+            coords=custom_coords,
+            include_physics_arrays=True,
+        )
+        self.assertEqual(result[0].shape, (2, 4, 4))
+        self.assertEqual(result[-1]["t1_us"].shape, (2, 4, 4))
+        self.assertTrue(
+            result[3]["epicenter_row"].between(
+                custom_coords[:, 0].min() - 2.0,
+                custom_coords[:, 0].max() + 2.0,
+            ).all()
+        )
+
+    def test_generic_qec_profile_emits_a_true_no_radiation_control(self):
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/generic_qec_qp_ode.json"),
+        )
+        config["n_events"] = 10
+        config["time"] = {"start_ms": 0.0, "end_ms": 1.0, "dt_ms": 0.01}
+        result = simulate(config, include_physics_arrays=True)
+        truth = result[3]
+        controls = truth["is_control"].to_numpy(dtype=bool)
+        self.assertEqual(int(controls.sum()), 1)
+        physics = result[-1]
+        np.testing.assert_array_equal(physics["radiation_probability"][controls], 0)
+        baseline_t1 = np.asarray(
+            [
+                [float(value) for value in row.split(";")]
+                for row in truth.loc[controls, "qp_baseline_t1_by_qubit_us"]
+            ]
+        )
+        expected = np.broadcast_to(
+            baseline_t1[:, None, :], physics["t1_us"][controls].shape
+        )
+        np.testing.assert_allclose(physics["t1_us"][controls], expected)
+
+    def test_fixed_device_hardware_preserves_qubit_calibration_pattern(self):
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/generic_qec_qp_ode.json"),
+        )
+        config["n_events"] = 3
+        config["time"] = {"start_ms": 0.0, "end_ms": 0.02, "dt_ms": 0.01}
+        config["event_timing"] = {"onset_time_ms": 0.01, "control_fraction": 1.0}
+        truth = simulate(config, include_physics_arrays=True)[3]
+        maps = np.asarray(
+            [
+                [float(value) for value in row.split(";")]
+                for row in truth["qp_baseline_t1_by_qubit_us"]
+            ]
+        )
+        normalized = maps / maps.mean(axis=1, keepdims=True)
+        np.testing.assert_allclose(
+            normalized,
+            np.broadcast_to(normalized[0], normalized.shape),
+            rtol=2e-7,
+        )
+        np.testing.assert_allclose(maps, np.broadcast_to(maps[0], maps.shape))
+        for column in (
+            "qp_baseline_t2_by_qubit_us",
+            "qp_qubit_frequency_by_qubit_ghz",
+        ):
+            values = np.asarray(
+                [
+                    [float(value) for value in row.split(";")]
+                    for row in truth[column]
+                ]
+            )
+            np.testing.assert_allclose(
+                values, np.broadcast_to(values[0], values.shape)
+            )
+        self.assertEqual(truth["qp_device_id"].nunique(), 1)
+
+    def test_qp_dephasing_and_frequency_shift_are_optional_physics_outputs(self):
+        rate = qp_dephasing_rate_per_us(np.asarray([0.0, 1e-5, 1e-4]), 0.4)
+        self.assertEqual(rate[0], 0.0)
+        self.assertTrue(np.all(np.diff(rate) > 0))
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/generic_qec_qp_ode_phase_experimental.json"),
+        )
+        config["n_events"] = 1
+        config["time"] = {"start_ms": 0.0, "end_ms": 0.05, "dt_ms": 0.01}
+        config["event_timing"] = {"onset_time_ms": 0.01, "control_fraction": 0.0}
+        physics = simulate(config, include_physics_arrays=True)[-1]
+        self.assertGreater(float(physics["delta_gamma_phi_per_us"].max()), 0.0)
+        self.assertLess(float(physics["frequency_shift_ghz"].min()), 0.0)
+        self.assertTrue(np.all(physics["t2_us"] <= 2 * physics["t1_us"] * (1 + 1e-6)))
+
+    def test_long_recovery_profile_covers_50ms_with_one_control(self):
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/generic_qec_qp_ode_long_recovery_50ms.json"),
+        )
+        validate_config(config)
+        self.assertGreater(config["time"]["end_ms"], 50.0)
+        self.assertLessEqual(config["time"]["dt_ms"], 0.005)
+        onsets, controls = sample_event_schedule(
+            config, config["n_events"], config["seed"]
+        )
+        self.assertEqual(int(controls.sum()), 1)
+        self.assertTrue(np.all((onsets >= 0.1) & (onsets <= 0.3)))
+
+        config["n_events"] = 1
+        config["event_timing"]["control_fraction"] = 0.0
+        result = simulate(config, include_physics_arrays=True)
+        truth = result[3]
+        physics = result[-1]
+        baseline_t1 = np.asarray(
+            [
+                float(value)
+                for value in truth["qp_baseline_t1_by_qubit_us"].iloc[0].split(";")
+            ]
+        )
+        baseline_rate = 1.0 / baseline_t1
+        excess_rate = np.maximum(
+            1.0 / physics["t1_us"][0] - baseline_rate,
+            0.0,
+        ).mean(axis=1)
+        self.assertLess(float(excess_rate[-1] / excess_rate.max()), 0.2)
+
     def test_qp_parameters_use_an_independent_rng_stream(self):
         empirical = load_config(
             Path("simulator_config.json"),
@@ -408,12 +620,18 @@ class SimulatorTests(unittest.TestCase):
             Path("simulator_config.json"),
             Path("profiles/google_general_spatial_v5_qp_ode.json"),
         )
-        for config in (empirical, qp):
+        separated_qp = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/google_general_spatial_v5_qp_ode_separated.json"),
+        )
+        for config in (empirical, qp, separated_qp):
             config["n_events"] = 4
             config["time"] = {"start_ms": -0.1, "end_ms": 0.3, "dt_ms": 0.1}
         empirical_result = simulate(empirical)
         qp_result = simulate(qp)
+        separated_result = simulate(separated_qp)
         np.testing.assert_allclose(empirical_result[4], qp_result[4])
+        np.testing.assert_allclose(empirical_result[4], separated_result[4])
         shared_truth = [
             "epicenter_row",
             "epicenter_col",
@@ -423,6 +641,19 @@ class SimulatorTests(unittest.TestCase):
         ]
         np.testing.assert_allclose(
             empirical_result[3][shared_truth], qp_result[3][shared_truth]
+        )
+        np.testing.assert_allclose(
+            empirical_result[3][shared_truth], separated_result[3][shared_truth]
+        )
+        shared_qp_truth = [
+            "qp_trapping_rate_per_us",
+            "qp_recombination_rate_per_us",
+            "qp_generation_scale_per_us",
+            "qp_baseline_t1_us",
+            "qp_measurement_exposure_us",
+        ]
+        np.testing.assert_allclose(
+            qp_result[3][shared_qp_truth], separated_result[3][shared_qp_truth]
         )
 
     def test_invalid_config_is_rejected_before_simulation(self):
@@ -450,6 +681,14 @@ class SimulatorTests(unittest.TestCase):
             "qp_ode": {"trapping_rate_per_us": 0.05},
         }
         with self.assertRaisesRegex(ValueError, "generation_scale_per_us"):
+            validate_config(config)
+
+        config = load_config(
+            Path("simulator_config.json"),
+            Path("profiles/google_general_spatial_v5_qp_ode.json"),
+        )
+        config["temporal_model"]["qp_ode"]["source_decay_mode"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "source_decay_mode"):
             validate_config(config)
 
 

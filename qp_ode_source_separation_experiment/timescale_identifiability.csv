@@ -1,0 +1,4 @@
+model,source_parameter,source_lifetime_median_ms,trapping_lifetime_median_ms,source_to_trapping_timescale_ratio,spearman_output_tau_vs_source_lifetime,spearman_output_tau_vs_trapping_rate,spearman_output_tau_vs_recombination_rate
+legacy coupled,decay_time_ms,16.294130404461818,0.020467796670027665,796.086196631139,0.8779511902037076,0.040464780270084676,-0.12704566262302583
+"separate source, variable rates",qp_source_lifetime_ms,15.572089189538463,0.020467796670027665,760.8092576149974,0.847373540856031,0.09596661135271227,0.0023482204165712977
+"separate source, fixed rates",qp_source_lifetime_ms,15.572089189538463,0.02,778.6044594769231,0.8436169604028381,,

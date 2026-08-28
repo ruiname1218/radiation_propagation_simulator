@@ -434,6 +434,7 @@ def t1_to_pauli_probabilities(
     t1_us: np.ndarray,
     round_duration_ms: float,
     *,
+    t2_us: np.ndarray | None = None,
     pure_dephasing_time_us: float | None = None,
     include_identity: bool = True,
 ) -> dict[str, np.ndarray]:
@@ -452,7 +453,17 @@ def t1_to_pauli_probabilities(
     duration_us = np.float32(
         _validate_positive("qec_round_duration_ms", round_duration_ms) * 1000
     )
-    inverse_t2 = 0.5 / t1
+    if t2_us is not None and pure_dephasing_time_us is not None:
+        raise ValueError("provide t2_us or pure_dephasing_time_us, not both")
+    if t2_us is not None:
+        t2 = np.asarray(t2_us, dtype=np.float32)
+        if t2.shape != t1.shape or not np.isfinite(t2).all() or np.any(t2 <= 0):
+            raise ValueError("t2_us must match t1_us and be finite and positive")
+        if np.any(t2 > 2.0 * t1 * (1 + 1e-6)):
+            raise ValueError("t2_us must satisfy T2 <= 2*T1 for this Pauli channel")
+        inverse_t2 = 1.0 / t2
+    else:
+        inverse_t2 = 0.5 / t1
     if pure_dephasing_time_us is not None:
         inverse_t2 = inverse_t2 + 1.0 / _validate_positive(
             "pure_dephasing_time_us", pure_dephasing_time_us

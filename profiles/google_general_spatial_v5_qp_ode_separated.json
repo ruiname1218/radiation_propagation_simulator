@@ -1,0 +1,27 @@
+{
+  "base_profile": "google_general_spatial_v5_qp_ode.json",
+  "profile_name": "google_general_spatial_v5_qp_ode_separated",
+  "temporal_model": {
+    "qp_ode": {
+      "source_decay_mode": "independent_lognormal",
+      "source_lifetime_ms": {
+        "log_mean": 2.7839228305076316,
+        "log_sd": 0.3828662937108091,
+        "bounds_ms": [
+          2.0,
+          100.0
+        ]
+      }
+    }
+  },
+  "output": {
+    "save_probabilities": false,
+    "save_physics_diagnostics": false
+  },
+  "source_lifetime_provenance": {
+    "selection_data": "MAIN calibration split only",
+    "calibration_events": 206,
+    "interpretation": "effective source lifetime proxy; not a direct phonon lifetime measurement",
+    "validation_or_test_used_to_set_distribution": false
+  }
+}

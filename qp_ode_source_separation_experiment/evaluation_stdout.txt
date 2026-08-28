@@ -1,0 +1,35 @@
+Validation feature metrics
+     split                           model    feature_group  real_events  inside_95pct  mean_nearest_rmse  median_nearest_rmse  inside_95pct_fraction
+validation                  legacy coupled              raw           56            53           0.037475             0.036902               0.946429
+validation                  legacy coupled normalized_shape           56            52           0.133724             0.110300               0.928571
+validation separate source, variable rates              raw           56            53           0.038234             0.036923               0.946429
+validation separate source, variable rates normalized_shape           56            52           0.132621             0.104725               0.928571
+validation    separate source, fixed rates              raw           56            53           0.038157             0.036947               0.946429
+validation    separate source, fixed rates normalized_shape           56            52           0.132310             0.103990               0.928571
+
+Validation scalar metrics
+     split                           model                  metric  real_median  simulation_median  real_fraction_inside_simulation_90pct  wasserstein_distance
+validation                  legacy coupled baseline error fraction     0.233241           0.226250                               0.928571              0.008326
+validation                  legacy coupled     peak error fraction     0.557407           0.550000                               0.875000              0.012478
+validation                  legacy coupled          decay tau (ms)    18.281561          18.648665                               0.892857              3.730032
+validation separate source, variable rates baseline error fraction     0.233241           0.226250                               0.928571              0.008326
+validation separate source, variable rates     peak error fraction     0.557407           0.548077                               0.875000              0.012021
+validation separate source, variable rates          decay tau (ms)    18.281561          17.137073                               0.892857              2.698392
+validation    separate source, fixed rates baseline error fraction     0.233241           0.226250                               0.928571              0.008326
+validation    separate source, fixed rates     peak error fraction     0.557407           0.550000                               0.875000              0.012014
+validation    separate source, fixed rates          decay tau (ms)    18.281561          17.099303                               0.892857              2.721773
+
+Timescale identifiability
+                          model      source_parameter  source_lifetime_median_ms  trapping_lifetime_median_ms  source_to_trapping_timescale_ratio  spearman_output_tau_vs_source_lifetime  spearman_output_tau_vs_trapping_rate  spearman_output_tau_vs_recombination_rate
+                 legacy coupled         decay_time_ms                  16.294130                     0.020468                          796.086197                                0.877951                              0.040465                                  -0.127046
+separate source, variable rates qp_source_lifetime_ms                  15.572089                     0.020468                          760.809258                                0.847374                              0.095967                                   0.002348
+   separate source, fixed rates qp_source_lifetime_ms                  15.572089                     0.020000                          778.604459                                0.843617                                   NaN                                        NaN
+
+Validation differences versus legacy (bootstrap)
+                             metric                       candidate  candidate_minus_legacy  bootstrap_95pct_low  bootstrap_95pct_high  lower_is_better
+             mean nearest RMSE: raw separate source, variable rates                0.000759            -0.000013              0.001503             True
+             mean nearest RMSE: raw    separate source, fixed rates                0.000682            -0.000120              0.001619             True
+mean nearest RMSE: normalized_shape separate source, variable rates               -0.001103            -0.003583              0.001395             True
+mean nearest RMSE: normalized_shape    separate source, fixed rates               -0.001414            -0.004136              0.001186             True
+decay tau Wasserstein distance (ms) separate source, variable rates               -1.031640            -2.604729              0.497862             True
+decay tau Wasserstein distance (ms)    separate source, fixed rates               -1.008259            -2.472594              0.532018             True

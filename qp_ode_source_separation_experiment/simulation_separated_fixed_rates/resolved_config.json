@@ -1,0 +1,370 @@
+{
+  "seed": 20260825,
+  "n_events": 256,
+  "device_profile": "profiles/generic.json",
+  "time": {
+    "start_ms": -20.0,
+    "end_ms": 100.0,
+    "dt_ms": 0.1
+  },
+  "epicenter": {
+    "region_probabilities": {
+      "inside": 0.6,
+      "edge": 0.25,
+      "outside": 0.15
+    },
+    "outside_margin_mm": [
+      0.25,
+      2.0
+    ]
+  },
+  "shape": {
+    "geometry_choices": [
+      "circular",
+      "elliptical"
+    ],
+    "initial_beta": [
+      1.7,
+      2.5
+    ],
+    "late_beta": [
+      0.8,
+      1.7
+    ],
+    "beta_transition_ms": [
+      2.0,
+      10.0
+    ],
+    "axis_ratio": [
+      1.0,
+      2.5
+    ],
+    "angle_degrees": [
+      0.0,
+      180.0
+    ]
+  },
+  "propagation": {
+    "law_choices": [
+      "ballistic"
+    ],
+    "apparent_speed_m_per_s": [
+      12.0,
+      40.0
+    ],
+    "ballistic_speed_m_per_s": [
+      10.0,
+      35.0
+    ],
+    "diffusion_coefficient_mm2_per_ms": [
+      5.0,
+      20.0
+    ],
+    "front_width_ms": [
+      0.003,
+      0.06
+    ],
+    "arrival_jitter_sd_us": [
+      15.0,
+      120.0
+    ],
+    "arrival_jitter_correlation_length_mm": [
+      0.3,
+      1.5
+    ]
+  },
+  "source_model": {
+    "source_count_choices": [
+      1,
+      2
+    ],
+    "separation_mm": [
+      0.5,
+      3.0
+    ],
+    "secondary_strength": [
+      0.2,
+      0.8
+    ],
+    "source_count_probabilities": [
+      0.35,
+      0.65
+    ]
+  },
+  "boundary_reflection": {
+    "enabled": false,
+    "coefficient": [
+      0.05,
+      0.4
+    ],
+    "boundary_margin_mm": [
+      0.0,
+      1.0
+    ],
+    "enabled_probability": 0.45
+  },
+  "halo": {
+    "enabled": false,
+    "strength": [
+      0.1,
+      0.4
+    ],
+    "lambda_multiplier": [
+      1.5,
+      4.0
+    ],
+    "beta": [
+      0.5,
+      1.3
+    ],
+    "front_width_multiplier": [
+      1.0,
+      3.0
+    ]
+  },
+  "range": {
+    "initial_lambda_mm": [
+      2.0,
+      3.8
+    ],
+    "maximum_lambda_mm": [
+      3.5,
+      6.5
+    ],
+    "maximum_distance_mm": [
+      5.0,
+      10.0
+    ],
+    "spread_time_ms": [
+      0.15,
+      0.6
+    ],
+    "cutoff_width_mm": [
+      0.1,
+      0.5
+    ]
+  },
+  "strength": {
+    "maximum_amplitude": [
+      0.8,
+      1.0
+    ],
+    "prompt_fraction": [
+      0.75,
+      0.98
+    ],
+    "rise_time_ms": [
+      0.02,
+      0.12
+    ],
+    "peak_time_ms": [
+      0.5,
+      1.2
+    ],
+    "decay_time_ms": [
+      20.0,
+      35.0
+    ]
+  },
+  "noise": {
+    "baseline_total_errors": [
+      2.8,
+      3.4
+    ],
+    "qubit_baseline_log_sd": 0.18,
+    "qubit_sensitivity_log_sd": 0.12,
+    "baseline_drift_fraction": [
+      0.0,
+      0.08
+    ],
+    "missing_qubit_probability": 0.0
+  },
+  "hierarchical_sensitivity": {
+    "enabled": true,
+    "device_log_sd": 0.05,
+    "correlation_length_mm": 1.2,
+    "event_log_sd": 0.1
+  },
+  "spatial_residual": {
+    "enabled": true,
+    "initial_log_sd": [
+      0.25,
+      0.75
+    ],
+    "correlation_length_mm": [
+      0.4,
+      1.8
+    ],
+    "decay_time_ms": [
+      0.3,
+      1.8
+    ],
+    "late_fraction": [
+      0.15,
+      0.45
+    ]
+  },
+  "output": {
+    "save_probabilities": false,
+    "save_physics_diagnostics": false
+  },
+  "profile_name": "google_general_spatial_v5_qp_ode_separated_fixed_rates",
+  "run_hierarchy": {
+    "enabled": true,
+    "baseline_logit_mean": -1.2158144297608529,
+    "baseline_run_logit_sd": 0.22755344802374625,
+    "baseline_event_logit_sd": 0.14604696521595578,
+    "events_per_run_distribution": "shifted_poisson",
+    "mean_events_per_run": 3.5517241379310347,
+    "minimum_events_per_run": 1,
+    "maximum_events_per_run": 10
+  },
+  "temporal_population": {
+    "enabled": true,
+    "variables": [
+      "baseline_logit",
+      "peak_logit",
+      "log_decay_time_ms"
+    ],
+    "joint_transformed_mean": [
+      -1.2276255357480323,
+      0.21564208104897975,
+      2.7839228305076316
+    ],
+    "joint_transformed_covariance": [
+      [
+        0.07323122280770507,
+        0.06763189618648878,
+        -0.03361577505889679
+      ],
+      [
+        0.06763189618648878,
+        0.5928652006179588,
+        0.09348270151473918
+      ],
+      [
+        -0.03361577505889679,
+        0.09348270151473918,
+        0.14658659885904718
+      ]
+    ],
+    "peak_fraction_bounds": [
+      0.15,
+      0.98
+    ],
+    "decay_time_bounds_ms": [
+      2.0,
+      100.0
+    ]
+  },
+  "calibration_provenance": {
+    "source_profile": "profiles/google_fast_wavefront.json",
+    "selection_data": "MAIN calibration split only",
+    "calibration_events": 206,
+    "calibration_recordings": 58,
+    "group_cv_folds": 5,
+    "selected_candidate": "unified_observation",
+    "selection_rule": "lowest-complexity candidate within one SE of minimum CV score",
+    "validation_or_test_used_for_selection": false,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
+  },
+  "observation_spatial_mixing": {
+    "enabled": true,
+    "global_fraction": [
+      0.25,
+      0.55
+    ]
+  },
+  "device_spatial_response": {
+    "enabled": true,
+    "model": "quadratic_log_field",
+    "coefficients": [
+      0.03690518187754906,
+      0.020500206254745138,
+      -0.016859379549434964,
+      0.09840421146277009,
+      0.051915831988142744
+    ],
+    "maximum_abs_log_sensitivity": 0.75
+  },
+  "spatial_calibration_provenance": {
+    "selection_data": "MAIN calibration recordings only",
+    "calibration_events": 206,
+    "calibration_recordings": 58,
+    "selected_candidate": "common_mode_mid_smooth_device",
+    "group_cv_folds": 5,
+    "ridge": 1.0,
+    "validation_or_test_used_for_selection": false,
+    "free_per_qubit_parameters": false,
+    "smooth_device_coefficients": 5,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
+  },
+  "device_variability_calibration_provenance": {
+    "selection_data": "MAIN calibration recordings only",
+    "calibration_events": 206,
+    "calibration_recordings": 58,
+    "selected_candidate": "device_sd_005",
+    "selection_rule": "lowest complexity within one SE of minimum grouped-CV score",
+    "validation_used_for_selection": false,
+    "test_split_evaluated": false,
+    "new_spatial_templates_or_qubit_parameters": 0,
+    "excluded_main_channel_zero_based": 26,
+    "channel_mapping_status": "assumed from public column order; extra channel unidentified"
+  },
+  "temporal_model": {
+    "backend": "qp_ode",
+    "qp_ode": {
+      "trapping_rate_per_us": 0.05,
+      "recombination_rate_per_us": 100.0,
+      "generation_scale_per_us": [
+        1e-08,
+        2e-06
+      ],
+      "baseline_t1_us": [
+        10.0,
+        50.0
+      ],
+      "measurement_exposure_us": [
+        0.2,
+        2.0
+      ],
+      "al_gap_uev": 191.0,
+      "qubit_frequency_ghz": [
+        4.0,
+        5.0
+      ],
+      "maximum_radiation_probability": 0.999,
+      "source_decay_mode": "independent_lognormal",
+      "source_lifetime_ms": {
+        "log_mean": 2.7839228305076316,
+        "log_sd": 0.3828662937108091,
+        "bounds_ms": [
+          2.0,
+          100.0
+        ]
+      }
+    }
+  },
+  "qp_model_provenance": {
+    "equation": "dx_qp/dt = -r*x_qp^2 - s*x_qp + g(t)",
+    "physical_reference": "Yelton et al., arXiv:2402.15471",
+    "spatial_and_population_base": "profiles/google_general_spatial_v5.json",
+    "google_qp_parameter_calibration": false,
+    "held_out_model_selection": false,
+    "status": "experimental optional backend; not a replacement for the validated empirical backend"
+  },
+  "source_lifetime_provenance": {
+    "selection_data": "MAIN calibration split only",
+    "calibration_events": 206,
+    "interpretation": "effective source lifetime proxy; not a direct phonon lifetime measurement",
+    "validation_or_test_used_to_set_distribution": false
+  },
+  "fixed_rate_provenance": {
+    "trapping_and_recombination_rates": "reference-scale constants from the QP ODE literature implementation",
+    "google_data_fitted": false,
+    "purpose": "test whether event-wise rate variation is identifiable or useful at MAIN resolution"
+  },
+  "resolved_device_profile": "profiles/google_general_spatial_v5_qp_ode_separated_fixed_rates.json"
+}

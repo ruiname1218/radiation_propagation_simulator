@@ -1,0 +1,19 @@
+split,model,metric,real_median,simulation_median,real_fraction_inside_simulation_90pct,wasserstein_distance
+calibration,legacy coupled,baseline error fraction,0.2225,0.22625,0.9223300970873787,0.005999416758291152
+calibration,legacy coupled,peak error fraction,0.5370370370370371,0.55,0.8737864077669902,0.014053218699001455
+calibration,legacy coupled,decay tau (ms),17.484139690388403,18.648665413897472,0.941747572815534,4.344857037387942
+calibration,"separate source, variable rates",baseline error fraction,0.2225,0.22625,0.9223300970873787,0.005999416758291152
+calibration,"separate source, variable rates",peak error fraction,0.5370370370370371,0.5480769230769231,0.8737864077669902,0.014750067205695227
+calibration,"separate source, variable rates",decay tau (ms),17.484139690388403,17.13707288347483,0.9368932038834952,3.077428866436228
+calibration,"separate source, fixed rates",baseline error fraction,0.2225,0.22625,0.9223300970873787,0.005999416758291152
+calibration,"separate source, fixed rates",peak error fraction,0.5370370370370371,0.55,0.8689320388349514,0.014414238617818705
+calibration,"separate source, fixed rates",decay tau (ms),17.484139690388403,17.09930275971338,0.9368932038834952,3.152366709398617
+validation,legacy coupled,baseline error fraction,0.23324074074074075,0.22625,0.9285714285714286,0.008326210826210826
+validation,legacy coupled,peak error fraction,0.5574074074074074,0.55,0.875,0.012477901149776153
+validation,legacy coupled,decay tau (ms),18.28156143427015,18.648665413897472,0.8928571428571429,3.730032198423321
+validation,"separate source, variable rates",baseline error fraction,0.23324074074074075,0.22625,0.9285714285714286,0.008326210826210826
+validation,"separate source, variable rates",peak error fraction,0.5574074074074074,0.5480769230769231,0.875,0.012021218075905577
+validation,"separate source, variable rates",decay tau (ms),18.28156143427015,17.13707288347483,0.8928571428571429,2.6983923627726143
+validation,"separate source, fixed rates",baseline error fraction,0.23324074074074075,0.22625,0.9285714285714286,0.008326210826210826
+validation,"separate source, fixed rates",peak error fraction,0.5574074074074074,0.55,0.875,0.012014143264143266
+validation,"separate source, fixed rates",decay tau (ms),18.28156143427015,17.09930275971338,0.8928571428571429,2.7217730901355734

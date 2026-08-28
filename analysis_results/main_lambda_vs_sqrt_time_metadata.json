@@ -1,0 +1,28 @@
+{
+  "source": "real_event_bank/main_strong_events.npz",
+  "events": 315,
+  "source_recordings": 87,
+  "sampling_interval_ms": 0.10000000000000009,
+  "primary_excluded_channel_zero_based": 26,
+  "coordinate_status": "assumed mapping; one of 27 MAIN channels has no published coordinate",
+  "spatial_model": "p=p0+(1-p0)*A*exp(-(r/lambda)^beta)",
+  "source_center": "fitted per event from 0-5 ms, then fixed across time windows",
+  "quality_filter": "converged fits with no source/lambda/beta boundary solution and mean positive excess >= 0.005",
+  "aggregation": "event median with 95% recording-cluster bootstrap interval",
+  "trend": {
+    "model": "event fixed intercepts with common lambda-versus-sqrt(time) slope",
+    "slope_mm_per_sqrt_ms": -0.1501286133533096,
+    "slope_cluster_bootstrap_95pct": [
+      -0.32532068142728715,
+      0.04258392576880229
+    ],
+    "within_r_squared": 0.0044891497830407134,
+    "usable_events": 191
+  },
+  "limitations": [
+    "The 27-to-26 MAIN channel mapping is not documented; the primary result assumes channel 26 is extra.",
+    "Mapping sensitivity checks use representative exclusions 0 and 13, not all 27 possibilities.",
+    "MAIN's 0.1 ms sampling is suitable for slow spatial-scale evolution, not FAST wavefront-speed recovery.",
+    "Linearity in sqrt(time) is a diffusion diagnostic, not proof of microscopic diffusion."
+  ]
+}

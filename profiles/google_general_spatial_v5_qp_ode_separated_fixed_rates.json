@@ -1,0 +1,15 @@
+{
+  "base_profile": "google_general_spatial_v5_qp_ode_separated.json",
+  "profile_name": "google_general_spatial_v5_qp_ode_separated_fixed_rates",
+  "temporal_model": {
+    "qp_ode": {
+      "trapping_rate_per_us": 0.05,
+      "recombination_rate_per_us": 100.0
+    }
+  },
+  "fixed_rate_provenance": {
+    "trapping_and_recombination_rates": "reference-scale constants from the QP ODE literature implementation",
+    "google_data_fitted": false,
+    "purpose": "test whether event-wise rate variation is identifiable or useful at MAIN resolution"
+  }
+}

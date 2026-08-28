@@ -1,0 +1,15 @@
+{
+  "source": "analysis_results/stretched_parameters_over_time.csv",
+  "events": 3,
+  "time_windows": 39,
+  "x_axis": "sqrt(midpoint time from detected event onset), sqrt(ms)",
+  "y_axis": "maximum-likelihood stretched-radial lambda, mm",
+  "spatial_model": "p=p0+(1-p0)*A*exp(-(r/lambda)^beta)",
+  "uncertainty": "95% parametric-bootstrap interval from analyze_fast.py",
+  "regression": "separate unweighted OLS lambda=intercept+slope*sqrt(t) per event",
+  "limitations": [
+    "Only three high-resolution FAST events are available.",
+    "Later estimates average over wider time windows, so midpoint time is an approximation.",
+    "Linearity is a diffusion diagnostic, not by itself proof of microscopic diffusion."
+  ]
+}

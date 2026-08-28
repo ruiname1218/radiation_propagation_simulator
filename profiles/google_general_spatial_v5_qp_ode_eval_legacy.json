@@ -1,0 +1,13 @@
+{
+  "base_profile": "google_general_spatial_v5_qp_ode.json",
+  "profile_name": "google_general_spatial_v5_qp_ode_eval_legacy",
+  "output": {
+    "save_probabilities": false,
+    "save_physics_diagnostics": false
+  },
+  "experiment_provenance": {
+    "purpose": "calibration/validation-only source-lifetime separation experiment",
+    "candidate": "legacy response decay is reused as the QP source decay",
+    "test_split_used_for_selection": false
+  }
+}
